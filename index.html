@@ -1,0 +1,3281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ChatWithDiary">
+<title>ChatWithDiary — Personal Memory & Digital Vault</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 16h22a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H27l-9 7v-7a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z' fill='%23ffffff' fill-opacity='0.96'/%3E%3Crect x='22' y='22' width='16' height='3.2' rx='1.6' fill='%23047857'/%3E%3Crect x='22' y='28.5' width='11' height='3.2' rx='1.6' fill='%2310b981'/%3E%3Ccircle cx='44' cy='44' r='9' fill='%230b1220'/%3E%3Cpath d='M40.5 44.2l2.3 2.3 4.8-4.8' stroke='%2310b981' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0b1220;
+  --panel: #111a2e;
+  --card: #16223b;
+  --card-2: #1c2b4a;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --line: #243454;
+  --accent: #10b981;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --user-msg: #0f4c3a;
+  --bot-msg: #16223b;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  overflow: hidden;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+
+/* BRAND LOGO COMPONENT */
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 10px rgba(16, 185, 129, 0.25));
+}
+.brand-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* LOCK & ONBOARDING SCREEN OVERLAY */
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: linear-gradient(160deg, #070d18 0%, #101b33 100%);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  overflow-y: auto;
+}
+.lock-screen.active { display: flex; }
+.lock-card {
+  width: min(375px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 20px 18px;
+  box-shadow: var(--shadow);
+  margin: auto;
+}
+.lock-logo {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 8px;
+}
+.lock-card h2 { margin: 0 0 3px; font-size: 18px; letter-spacing: -0.3px; }
+.lock-card p { margin: 0 0 12px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+/* FIRST TIME SETUP INPUTS */
+.setup-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+.setup-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  outline: none;
+}
+.setup-input:focus { border-color: var(--accent); }
+.agree-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.agree-row input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.agree-link {
+  color: var(--accent);
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+.lock-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.lock-mode-tabs button {
+  padding: 7px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.lock-mode-tabs button.active {
+  background: var(--card-2);
+  color: #fff;
+}
+
+/* PIN PAD */
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px 0 14px;
+}
+.pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  transition: 0.15s;
+}
+.pin-dot.filled {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.1);
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 245px;
+  margin: 0 auto;
+}
+.keypad button {
+  height: 45px;
+  border-radius: 13px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 17px;
+  font-weight: 700;
+}
+.keypad button:active { background: var(--accent-soft); border-color: var(--accent); }
+
+/* PATTERN GRID */
+.pattern-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.pattern-canvas {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  touch-action: none;
+  cursor: pointer;
+}
+.lock-err {
+  color: #f87171;
+  font-size: 11.5px;
+  min-height: 16px;
+  margin-top: 8px;
+  font-weight: 600;
+}
+.lock-links-row {
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.lock-cancel-btn {
+  font-size: 11.5px;
+  color: var(--accent);
+  text-decoration: underline;
+  font-weight: 600;
+}
+.lock-cancel-btn.muted {
+  color: var(--muted);
+}
+
+/* OTP RECOVERY BOX */
+.otp-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 8px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.otp-display-banner {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px dashed rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* APP SHELL */
+.app-shell {
+  display: grid;
+  grid-template-columns: 335px 1fr;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* LEFT VAULT PANEL */
+.vault-panel {
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  z-index: 40;
+}
+.vault-header {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.vault-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vault-brand-logo {
+  width: 36px;
+  height: 36px;
+}
+.vault-brand h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.vault-brand h1 span.accent-txt { color: var(--accent); }
+.vault-brand small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.close-drawer-btn {
+  display: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.vault-search {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.vault-search input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  outline: none;
+}
+.vault-search input:focus { border-color: var(--accent); }
+
+.vault-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* CLEAN CATEGORY MENU CARDS */
+.cat-menu-card {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+  transition: 0.15s;
+}
+.cat-menu-card:hover { border-color: rgba(16, 185, 129, 0.45); }
+.cat-menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+.cat-menu-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.cat-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.cat-menu-text { min-width: 0; }
+.cat-menu-text strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff;
+}
+.cat-menu-text span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cat-menu-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cat-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+.cat-arrow {
+  font-size: 16px;
+  color: var(--muted);
+}
+.cat-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.cat-open-link {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.cat-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-size: 11px;
+  font-weight: 700;
+}
+.cat-add-btn:hover, .cat-add-btn:active {
+  background: var(--accent);
+  color: #052e16;
+}
+
+/* DETAIL SUB-VIEW INSIDE VAULT */
+.subview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.back-vault-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.subview-title {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: #fff;
+}
+
+/* MYBIO COMPACT DIGITAL ID CARD */
+.bio-id-card {
+  background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+  color: #0f172a;
+  border-radius: 15px;
+  padding: 14px;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+  border: 1px solid #cbd5e1;
+}
+.bio-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #cbd5e1;
+}
+.bio-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0f766e;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 18px;
+  flex-shrink: 0;
+  border: 2px solid #0f766e;
+}
+.bio-head-text { min-width: 0; flex: 1; }
+.bio-head-text h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bio-head-text p {
+  margin: 2px 0 5px;
+  font-size: 11.5px;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bio-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: #0f766e;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.bio-rows {
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #1e293b;
+}
+.bio-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.bio-row b { color: #0f766e; flex-shrink: 0; }
+
+/* SINGLE ROW SOCIAL ICON BADGES ON DIGITAL ID CARD */
+.bio-social-icons-row {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.social-icon-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-decoration: none;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+}
+.social-icon-pill svg { width: 18px; height: 18px; fill: currentColor; }
+.si-yt { background: #dc2626; }
+.si-ig { background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6); }
+.si-fb { background: #1d4ed8; }
+.si-tw { background: #0f172a; }
+
+.bio-actions {
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid #cbd5e1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.bio-actions button {
+  background: #0f766e;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 7px 4px;
+  border-radius: 8px;
+  text-align: center;
+}
+.bio-actions button.sec {
+  background: #1e293b;
+}
+
+/* CLEAN SAVED RECORD CARDS */
+.clean-vault-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cvc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.cvc-top strong {
+  font-size: 13.5px;
+  color: #fff;
+}
+.cvc-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.cvc-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+  word-break: break-word;
+}
+.cvc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.mini-btn {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--card-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.mini-btn.green {
+  background: var(--accent);
+  color: #052e16;
+  font-weight: 700;
+  border-color: var(--accent);
+}
+.mini-btn.red { color: #f87171; }
+
+/* VAULT FOOTER TOOLS (LOCK, BACKUP, PRIVACY & DELETE ACCOUNT) */
+.vault-footer {
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--panel);
+  flex-shrink: 0;
+}
+.vault-footer button {
+  padding: 8px 4px;
+  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: center;
+}
+
+/* MAIN CHATBOARD */
+.chat-area {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-width: 0;
+  background: radial-gradient(circle at top right, #13203b 0%, #0b1220 55%);
+  position: relative;
+}
+.chat-topbar {
+  padding: 10px 14px;
+  background: rgba(17, 26, 46, 0.94);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.chat-top-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.drawer-toggle {
+  display: none;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.chat-header-logo {
+  width: 34px;
+  height: 34px;
+}
+.chat-title-box { min-width: 0; }
+.chat-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chat-title-row h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+.chat-title-row h2 span { color: var(--accent); }
+.offline-pill {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(16,185,129,0.3);
+  white-space: nowrap;
+}
+.user-greeting {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+}
+.chat-top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.top-icon-btn {
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* CHAT MESSAGES STREAM */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.msg {
+  max-width: 82%;
+  padding: 10px 12px 7px;
+  border-radius: 15px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  position: relative;
+  word-wrap: break-word;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+}
+.msg.user {
+  align-self: flex-end;
+  background: var(--user-msg);
+  border: 1px solid rgba(16,185,129,0.28);
+  border-bottom-right-radius: 4px;
+}
+.msg.bot {
+  align-self: flex-start;
+  background: var(--bot-msg);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+}
+.msg-date-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(0,0,0,0.28);
+  color: #a7f3d0;
+  padding: 2px 7px;
+  border-radius: 6px;
+  margin-bottom: 5px;
+}
+.msg-media {
+  margin-bottom: 6px;
+  border-radius: 10px;
+  overflow: hidden;
+  max-width: 240px;
+}
+.msg-media img, .msg-media video {
+  width: 100%;
+  display: block;
+  max-height: 220px;
+  object-fit: cover;
+}
+.msg-media audio { width: 220px; height: 36px; }
+.file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,0,0,0.25);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-bottom: 5px;
+  text-decoration: none;
+}
+.msg-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-size: 10px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+.ticks {
+  color: #34d399;
+  font-weight: 800;
+  letter-spacing: -1px;
+  font-size: 11px;
+}
+.msg-del {
+  opacity: 0.55;
+  font-size: 11px;
+  margin-right: auto;
+}
+.msg-del:hover { opacity: 1; color: #f87171; }
+
+/* ACTIVE DATE PILL ABOVE INPUT */
+.date-banner {
+  padding: 5px 14px;
+  background: rgba(16, 185, 129, 0.12);
+  border-top: 1px solid rgba(16,185,129,0.25);
+  font-size: 11px;
+  color: #6ee7b7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.date-banner.hidden { display: none; }
+
+/* SINGLE-LINE CLEAN BOTTOM INPUT BAR */
+.input-bar-wrap {
+  padding: 9px 10px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  position: relative;
+  flex-shrink: 0;
+}
+.plus-menu {
+  position: absolute;
+  bottom: 62px;
+  left: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow);
+  z-index: 30;
+  min-width: 185px;
+}
+.plus-menu.hidden { display: none; }
+.plus-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.plus-menu button:hover { background: var(--card-2); }
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+.plus-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 0 14px;
+  font-size: 13px;
+  outline: none;
+  white-space: nowrap;
+}
+.chat-input:focus { border-color: var(--accent); }
+.mic-btn, .send-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+.mic-btn {
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.mic-btn.recording {
+  background: #dc2626;
+  border-color: #ef4444;
+  color: #fff;
+  animation: pulse 1s infinite;
+}
+.send-btn {
+  background: var(--accent);
+  color: #052e16;
+  font-weight: 800;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* MODALS — FIXED MOBILE SCROLL & STICKY SAVE BAR */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 20, 0.84);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 12px calc(18px + env(safe-area-inset-bottom));
+}
+.modal-bg.hidden { display: none !important; }
+.modal-box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  width: min(460px, 100%);
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.modal-head {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.modal-head h3 { margin: 0; font-size: 15px; }
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.modal-body {
+  padding: 14px 16px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.modal-foot {
+  padding: 11px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.f-group { display: flex; flex-direction: column; gap: 4px; }
+.f-group label { font-size: 11px; font-weight: 700; color: var(--muted); }
+.f-group input, .f-group textarea, .f-group select {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+}
+.f-group input:focus, .f-group textarea:focus, .f-group select:focus { border-color: var(--accent); }
+.f-hint {
+  font-size: 10.5px;
+  color: #6ee7b7;
+  margin-top: 2px;
+}
+
+/* CUSTOM PHOTO UPLOAD BOX */
+.photo-upload-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.photo-upload-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.photo-mini-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--accent);
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.photo-status-txt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.photo-status-txt.done {
+  color: var(--accent);
+  font-weight: 700;
+}
+.photo-pick-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.photo-pick-btn.done {
+  background: var(--accent-soft);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: var(--accent);
+}
+
+/* SOCIAL INPUT ROWS */
+.social-inputs-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.social-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 4px 8px;
+}
+.social-input-row input {
+  border: none !important;
+  background: transparent !important;
+  padding: 6px 4px !important;
+  font-size: 12.5px !important;
+}
+.si-badge-sm {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.si-badge-sm svg { width: 14px; height: 14px; fill: currentColor; }
+
+.btn-primary {
+  background: var(--accent);
+  color: #052e16;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+.btn-danger {
+  background: #dc2626;
+  color: #fff;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+.btn-sec {
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+  padding: 9px 13px;
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+
+/* DIGITAL CARD PREVIEW BOX */
+.digital-card-preview {
+  background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+  color: #0f172a;
+  border-radius: 14px;
+  padding: 15px;
+  border: 1px solid #cbd5e1;
+}
+.dc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+.dc-header strong { font-size: 15px; color: #0f172a; }
+.dc-badge {
+  font-size: 10px;
+  font-weight: 700;
+  background: #0f766e;
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.dc-field { margin-bottom: 8px; }
+.dc-field span { display: block; font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; }
+.dc-field div { font-size: 13px; font-weight: 600; color: #0f172a; word-break: break-word; }
+
+/* POLICY TEXT STYLING */
+.policy-block {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 12px;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+.policy-block h4 {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+/* DRAWER BACKDROP ON MOBILE */
+.drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 35;
+}
+.drawer-backdrop.show { display: block; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #fff;
+  border: 1px solid var(--line);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  z-index: 99999;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s;
+}
+.toast.show { opacity: 1; }
+
+@media (max-width: 780px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .vault-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(345px, 90vw);
+    transform: translateX(-102%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow);
+  }
+  .vault-panel.open { transform: translateX(0); }
+  .drawer-toggle { display: inline-flex; align-items: center; gap: 5px; }
+  .close-drawer-btn { display: grid; place-items: center; }
+  .msg { max-width: 88%; }
+  .modal-bg { align-items: flex-start; padding-top: 18px; }
+  .modal-box { max-height: 80dvh; }
+}
+</style>
+</head>
+<body>
+
+<!-- FIRST-TIME SETUP / SCREEN LOCK / FORGET PIN OTP -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <div class="brand-mark lock-logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="cwdGradLock" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#10b981"/>
+            <stop offset="100%" stop-color="#047857"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="18" fill="url(#cwdGradLock)"/>
+        <path d="M18 16h22a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H27l-9 7v-7a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z" fill="#ffffff" fill-opacity="0.96"/>
+        <rect x="21" y="22" width="16" height="3.2" rx="1.6" fill="#047857"/>
+        <rect x="21" y="28.5" width="11" height="3.2" rx="1.6" fill="#10b981"/>
+        <circle cx="45" cy="45" r="10" fill="#0b1220"/>
+        <path d="M42.5 44.5v-1.8a2.5 2.5 0 0 1 5 0v1.8m-6.2 0h7.4a1 1 0 0 1 1 1v3.8a1 1 0 0 1-1 1h-7.4a1 1 0 0 1-1-1v-3.8a1 1 0 0 1 1-1z" stroke="#10b981" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2 id="lockTitle">ChatWithDiary</h2>
+    <p id="lockSubtitle">Apna PIN ya Pattern lagayein</p>
+
+    <!-- FIRST TIME SETUP FIELDS (NAME + MOBILE + AGREEMENT) -->
+    <div class="setup-fields" id="firstTimeSetupBox" style="display:none;">
+      <input type="text" class="setup-input" id="setupNameInput" placeholder="Apna Full Name likhein *">
+      <input type="tel" class="setup-input" id="setupMobileInput" placeholder="Apna Mobile Number likhein (+91...) *">
+      <label class="agree-row">
+        <input type="checkbox" id="setupAgreeCheck">
+        <span>Main <span class="agree-link" onclick="event.preventDefault();openPrivacyModal();">Privacy Policy & Offline Terms</span> ko accept karta hoon (data mere device par hi local safe rahega).</span>
+      </label>
+    </div>
+
+    <!-- MAIN PIN / PATTERN INPUT SECTION -->
+    <div id="lockEntrySection">
+      <div class="lock-mode-tabs">
+        <button type="button" id="tabPin" class="active" onclick="switchLockTab('pin')">4-Digit PIN</button>
+        <button type="button" id="tabPattern" onclick="switchLockTab('pattern')">Pattern Lock</button>
+      </div>
+
+      <!-- PIN VIEW -->
+      <div id="pinLockBox">
+        <div class="pin-dots" id="pinDots">
+          <span class="pin-dot"></span><span class="pin-dot"></span>
+          <span class="pin-dot"></span><span class="pin-dot"></span>
+        </div>
+        <div class="keypad">
+          <button type="button" onclick="pressPin('1')">1</button>
+          <button type="button" onclick="pressPin('2')">2</button>
+          <button type="button" onclick="pressPin('3')">3</button>
+          <button type="button" onclick="pressPin('4')">4</button>
+          <button type="button" onclick="pressPin('5')">5</button>
+          <button type="button" onclick="pressPin('6')">6</button>
+          <button type="button" onclick="pressPin('7')">7</button>
+          <button type="button" onclick="pressPin('8')">8</button>
+          <button type="button" onclick="pressPin('9')">9</button>
+          <button type="button" onclick="clearPinInput()" style="font-size:12px;color:#94a3b8;">Clear</button>
+          <button type="button" onclick="pressPin('0')">0</button>
+          <button type="button" onclick="backPinInput()" style="font-size:14px;">⌫</button>
+        </div>
+      </div>
+
+      <!-- PATTERN VIEW -->
+      <div id="patternLockBox" style="display:none;">
+        <div class="pattern-wrap">
+          <canvas id="patternCanvas" class="pattern-canvas" width="220" height="220"></canvas>
+          <span style="font-size:11px;color:#94a3b8;">Kam se kam 4 dots jodein</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORGET PIN / PATTERN OTP RECOVERY BOX -->
+    <div class="otp-box" id="forgetOtpBox" style="display:none;">
+      <div style="font-size:12px;font-weight:700;color:#fff;">Reset PIN / Pattern via Registered Contact</div>
+      <div style="font-size:11px;color:#94a3b8;line-height:1.4;">
+        MyBio mein save kiya hua apna <b>Mobile Number</b> ya <b>Email Address</b> daalein:
+      </div>
+      <input type="text" class="setup-input" id="recoveryContactInput" placeholder="Registered Mobile Number ya Email">
+      <button type="button" class="btn-primary" style="width:100%;" onclick="sendRecoveryOtp()">Send Verification OTP</button>
+
+      <div id="otpVerifyStep" style="display:none;flex-direction:column;gap:8px;margin-top:4px;">
+        <div class="otp-display-banner" id="generatedOtpBanner"></div>
+        <input type="tel" maxlength="6" class="setup-input" id="otpCodeInput" placeholder="6-Digit OTP daalein">
+        <button type="button" class="btn-primary" style="width:100%;" onclick="verifyRecoveryOtp()">Verify OTP & Reset Lock</button>
+      </div>
+    </div>
+
+    <div class="lock-err" id="lockError"></div>
+
+    <div class="lock-links-row">
+      <button type="button" class="lock-cancel-btn" id="forgetLockBtn" style="display:none;" onclick="openForgetOtp()">Forget PIN / Pattern?</button>
+      <button type="button" class="lock-cancel-btn muted" id="backFromForgetBtn" style="display:none;" onclick="closeForgetOtp()">← Back to Unlock</button>
+      <button type="button" class="lock-cancel-btn muted" id="lockCancelBtn" style="display:none;" onclick="cancelLockSetup()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+
+<div class="app-shell">
+  <!-- LEFT VAULT PANEL -->
+  <aside class="vault-panel" id="vaultPanel">
+    <div class="vault-header">
+      <div class="vault-brand">
+        <div class="brand-mark vault-brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="cwdGradSide" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#047857"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#cwdGradSide)"/>
+            <path d="M18 16h22a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H27l-9 7v-7a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z" fill="#ffffff" fill-opacity="0.96"/>
+            <rect x="21" y="22" width="16" height="3.2" rx="1.6" fill="#047857"/>
+            <rect x="21" y="28.5" width="11" height="3.2" rx="1.6" fill="#10b981"/>
+            <circle cx="45" cy="45" r="9.5" fill="#0b1220"/>
+            <path d="M41.3 45.2l2.4 2.4 5-5" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Chat<span class="accent-txt">With</span>Diary</h1>
+          <small>Personal Digital Vault</small>
+        </div>
+      </div>
+      <button type="button" class="close-drawer-btn" onclick="toggleDrawer(false)">✕</button>
+    </div>
+
+    <div class="vault-search">
+      <input type="text" id="vaultSearchInput" placeholder="Search Bio, Bank, Social, Password..." oninput="renderVault()">
+    </div>
+
+    <div class="vault-scroll" id="vaultContentArea"></div>
+
+    <div class="vault-footer">
+      <button type="button" onclick="openChangeLockSetup()">🔐 Change Lock</button>
+      <button type="button" onclick="openBackupModal()">💾 Backup</button>
+      <button type="button" onclick="openPrivacyModal()">📜 Privacy & Account</button>
+    </div>
+  </aside>
+
+  <!-- RIGHT / MAIN CHATBOARD -->
+  <main class="chat-area">
+    <header class="chat-topbar">
+      <div class="chat-top-left">
+        <button type="button" class="drawer-toggle" onclick="toggleDrawer(true)">☰ Vault</button>
+        <div class="brand-mark chat-header-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="cwdGradTop" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#047857"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#cwdGradTop)"/>
+            <path d="M18 16h22a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H27l-9 7v-7a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z" fill="#ffffff" fill-opacity="0.96"/>
+            <rect x="21" y="22" width="16" height="3.2" rx="1.6" fill="#047857"/>
+            <rect x="21" y="28.5" width="11" height="3.2" rx="1.6" fill="#10b981"/>
+            <circle cx="45" cy="45" r="9.5" fill="#0b1220"/>
+            <path d="M41.3 45.2l2.4 2.4 5-5" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="chat-title-box">
+          <div class="chat-title-row">
+            <h2>Chat<span>With</span>Diary</h2>
+            <span class="offline-pill">OFFLINE</span>
+          </div>
+          <div class="user-greeting">
+            <span id="greetingNameDisplay">User</span>
+            <button type="button" onclick="editUserName()" title="Change Name" style="color:#10b981;font-size:11px;">✎</button>
+          </div>
+        </div>
+      </div>
+      <div class="chat-top-right">
+        <button type="button" class="top-icon-btn" onclick="lockAppNow()" title="Lock Screen">🔒 Lock</button>
+      </div>
+    </header>
+
+    <div class="messages" id="chatMessages"></div>
+
+    <div class="date-banner hidden" id="dateBanner">
+      <span>📅 Custom Date Active: <b id="activeDateLabel"></b></span>
+      <button type="button" onclick="clearCustomDate()" style="color:#fca5a5;font-weight:700;">✕ Clear</button>
+    </div>
+
+    <div class="input-bar-wrap">
+      <!-- + POPUP MENU -->
+      <div class="plus-menu hidden" id="plusMenu">
+        <button type="button" onclick="triggerCamera()">📷 Camera (Photo/Video)</button>
+        <button type="button" onclick="triggerFileUpload()">📎 Upload File / Gallery</button>
+        <button type="button" onclick="triggerDatePicker()">📅 Set Custom Date</button>
+      </div>
+
+      <input type="file" id="cameraInput" accept="image/*,video/*" capture="environment" style="display:none" onchange="handleFileSelected(this)">
+      <input type="file" id="fileInput" accept="*/*" style="display:none" onchange="handleFileSelected(this)">
+      <input type="date" id="hiddenDateInput" style="position:absolute;opacity:0;pointer-events:none;" onchange="applyCustomDate(this.value)">
+
+      <div class="input-row">
+        <button type="button" class="plus-btn" id="plusBtn" onclick="togglePlusMenu()">+</button>
+        <input type="text" class="chat-input" id="chatInput" placeholder="Likh kar save karein ya sawal poochein..." onkeydown="if(event.key==='Enter') sendMessage()">
+        <button type="button" class="mic-btn" id="micBtn" onclick="toggleVoiceRecord()" title="Record Voice">🎤</button>
+        <button type="button" class="send-btn" onclick="sendMessage()" title="Send">➤</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- FORM MODAL (BIO / BANK / SOCIAL / PASSWORD) -->
+<div class="modal-bg hidden" id="formModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="formModalTitle">Add Record</h3>
+      <button type="button" onclick="closeModal('formModal')" style="font-size:18px;">✕</button>
+    </div>
+    <form id="vaultForm" class="modal-form" onsubmit="saveVaultRecord(event)">
+      <div class="modal-body" id="vaultFormFields"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-sec" onclick="closeModal('formModal')">Cancel</button>
+        <button type="submit" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DIGITAL CARD VIEW / SHARE / PNG MODAL -->
+<div class="modal-bg hidden" id="cardModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="cardModalTitle">Digital Card</h3>
+      <button type="button" onclick="closeModal('cardModal')" style="font-size:18px;">✕</button>
+    </div>
+    <div class="modal-body" id="cardModalBody"></div>
+    <div class="modal-foot" style="flex-wrap:wrap;">
+      <button type="button" class="btn-sec" id="cardCopyBtn">Copy Text</button>
+      <button type="button" class="btn-sec" id="cardPngBtn">Download PNG</button>
+      <button type="button" class="btn-primary" id="cardShareBtn">Share Card</button>
+    </div>
+  </div>
+</div>
+
+<!-- BACKUP MODAL -->
+<div class="modal-bg hidden" id="backupModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Offline Backup & Restore</h3>
+      <button type="button" onclick="closeModal('backupModal')" style="font-size:18px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0;font-size:12.5px;color:#cbd5e1;line-height:1.5;">
+        Aapka saara data (Chat memories, MyBio, Bank Details, Social Handles, aur Passwords) isi device par offline save rehta hai. Safe rakhne ke liye JSON backup download karein.
+      </p>
+      <button type="button" class="btn-primary" onclick="exportAllBackup()" style="width:100%;padding:11px;">⬇ Download Full Backup (.json)</button>
+      <button type="button" class="btn-sec" onclick="document.getElementById('importBackupInput').click()" style="width:100%;padding:11px;">⬆ Restore Backup (.json)</button>
+      <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none" onchange="importAllBackup(this)">
+    </div>
+  </div>
+</div>
+
+<!-- PRIVACY POLICY, TERMS & DELETE ACCOUNT MODAL -->
+<div class="modal-bg hidden" id="privacyModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Privacy Policy & Account</h3>
+      <button type="button" onclick="closeModal('privacyModal')" style="font-size:18px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="policy-block">
+        <h4>1. 100% Local & Offline Storage</h4>
+        ChatWithDiary aapka koi bhi personal data, photo, voice recording, bank detail, social handle, ya password kisi bahari cloud server par upload nahi karta. Saara data aapke apne device ke local storage mein safe rehta hai.
+      </div>
+      <div class="policy-block">
+        <h4>2. Screen Lock & OTP Recovery</h4>
+        Aapka 4-Digit PIN ya Pattern lock aur registered Mobile Number / Email sirf aapke device par unlock aur forget-password OTP verification ke liye use hota hai.
+      </div>
+      <div class="policy-block">
+        <h4>3. User Responsibility & Backup</h4>
+        Kyunki data sirf aapke phone/browser mein rehta hai, device reset ya browser data clear karne se pehle <b>Backup (.json)</b> download karke rakhna user ki zimmedari hai.
+      </div>
+      <div class="policy-block" style="border-color:rgba(239,68,68,0.45);">
+        <h4 style="color:#f87171;">4. Delete Account & All Local Data</h4>
+        Agar aap apna account aur saara saved data (MyBio, Vault, Chat memories, aur Screen Lock) is device se permanently hatana chahte hain, toh neeche button dabayein.
+        <button type="button" class="btn-danger" style="width:100%;margin-top:10px;" onclick="deleteEntireAccount()">🗑 Delete Account & Wipe All Data</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-sec" onclick="closeModal('privacyModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function showToast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(function() { t.classList.remove("show"); }, 2400);
+}
+
+/* SOCIAL SVG ICONS */
+var SOCIAL_SVGS = {
+  youtube: '<svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4a3.9 3.9 0 0 1-1.4-.9c-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1.1-.4-2.2-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4 1.2-.1 1.6-.1 4.8-.1zm0 3.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V22h3.3z"/></svg>',
+  twitter: '<svg viewBox="0 0 24 24"><path d="M18.2 2.25h3.5l-7.7 8.8 9 11.9h-7.1l-5.5-7.2-6.3 7.2H.6l8.2-9.4L.2 2.25h7.3l5 6.6 5.7-6.6zm-1.2 18.6h1.9L6.4 4.2H4.3l12.7 16.65z"/></svg>'
+};
+
+/* ================= CLEAN DEFAULT STATE (NO HARDCODED PERSONAL DATA) ================= */
+var LS_KEY = "chatwithdiary_v2_state";
+function getDefaultState() {
+  return {
+    onboarded: false,
+    agreedTerms: false,
+    userName: "",
+    registeredMobile: "",
+    registeredEmail: "",
+    lock: {
+      enabled: false,
+      type: "pin",
+      secret: ""
+    },
+    bio: {
+      photo: "",
+      userName: "",
+      userProfile: "",
+      education: "",
+      socialLinks: {
+        youtube: "",
+        instagram: "",
+        facebook: "",
+        twitter: ""
+      },
+      socialAccounts: "",
+      address: "",
+      contactNumber: "",
+      email: ""
+    },
+    vault: {
+      bank: [],
+      social: [],
+      pass: []
+    }
+  };
+}
+
+var state = getDefaultState();
+
+try {
+  var savedRaw = localStorage.getItem(LS_KEY);
+  if (savedRaw) {
+    var saved = JSON.parse(savedRaw);
+    if (saved && typeof saved === "object") {
+      state = Object.assign(getDefaultState(), saved);
+      state.lock = Object.assign({ enabled: false, type: "pin", secret: "" }, saved.lock || {});
+      state.bio = Object.assign(getDefaultState().bio, saved.bio || {});
+      state.bio.socialLinks = Object.assign({ youtube: "", instagram: "", facebook: "", twitter: "" }, (saved.bio && saved.bio.socialLinks) || {});
+      state.vault = Object.assign({ bank: [], social: [], pass: [] }, saved.vault || {});
+    }
+  }
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast("Storage full! Backup download karein.");
+  }
+}
+
+function getActiveUserName() {
+  return (state.bio.userName || state.userName || "User").trim();
+}
+
+/* INDEXEDDB FOR CHAT MEMORIES */
+var DB_NAME = "ChatWithDiaryDB_v2";
+var STORE_NAME = "entries";
+var db = null;
+var chatEntries = [];
+
+function initDB() {
+  return new Promise(function(resolve) {
+    try {
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(e) {
+        var d = e.target.result;
+        if (!d.objectStoreNames.contains(STORE_NAME)) {
+          d.createObjectStore(STORE_NAME, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = function(e) {
+        db = e.target.result;
+        loadChatEntries().then(resolve);
+      };
+      req.onerror = function() {
+        renderChat();
+        resolve();
+      };
+    } catch (err) {
+      renderChat();
+      resolve();
+    }
+  });
+}
+
+function loadChatEntries() {
+  return new Promise(function(resolve) {
+    if (!db) {
+      renderChat();
+      return resolve();
+    }
+    var tx = db.transaction(STORE_NAME, "readonly");
+    var store = tx.objectStore(STORE_NAME);
+    var req = store.getAll();
+    req.onsuccess = function() {
+      chatEntries = (req.result || []).sort(function(a, b) { return a.timestamp - b.timestamp; });
+      renderChat();
+      resolve();
+    };
+    req.onerror = function() {
+      renderChat();
+      resolve();
+    };
+  });
+}
+
+function saveChatEntryDB(entry) {
+  return new Promise(function(resolve) {
+    if (!db) {
+      chatEntries.push(entry);
+      renderChat();
+      return resolve();
+    }
+    var tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).put(entry);
+    tx.oncomplete = function() {
+      chatEntries.push(entry);
+      renderChat();
+      resolve();
+    };
+  });
+}
+
+function deleteChatEntryDB(id) {
+  if (!confirm("Is entry ko delete karein?")) return;
+  if (db) {
+    var tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).delete(id);
+  }
+  chatEntries = chatEntries.filter(function(x) { return x.id !== id; });
+  renderChat();
+  showToast("Record delete ho gaya.");
+}
+
+/* ================= FIRST-TIME SETUP, SCREEN LOCK & FORGET PIN OTP ================= */
+var lockScreenMode = "unlock"; // 'first_setup' | 'change_setup' | 'unlock'
+var setupTempSecret = "";
+var activeLockTab = "pin";
+var currentPinBuffer = "";
+var generatedOtpCode = "";
+
+function openFirstTimeSetup() {
+  lockScreenMode = "first_setup";
+  setupTempSecret = "";
+  currentPinBuffer = "";
+  updatePinDots();
+  $("lockError").textContent = "";
+  $("lockTitle").textContent = "Welcome to ChatWithDiary";
+  $("lockSubtitle").textContent = "Step 1: Naam, Mobile & Agreement tick karein, phir 2 baar PIN/Pattern set karein";
+
+  $("firstTimeSetupBox").style.display = "flex";
+  $("setupNameInput").value = state.userName || "";
+  $("setupMobileInput").value = state.registeredMobile || "";
+  $("setupAgreeCheck").checked = Boolean(state.agreedTerms);
+
+  $("lockEntrySection").style.display = "block";
+  $("forgetOtpBox").style.display = "none";
+  $("forgetLockBtn").style.display = "none";
+  $("backFromForgetBtn").style.display = "none";
+  $("lockCancelBtn").style.display = "none";
+  switchLockTab("pin");
+  $("lockScreen").classList.add("active");
+}
+
+function checkInitialLock() {
+  if (!state.onboarded || !state.lock.enabled || !state.lock.secret) {
+    openFirstTimeSetup();
+    return;
+  }
+  showUnlockScreen();
+}
+
+function showUnlockScreen() {
+  lockScreenMode = "unlock";
+  setupTempSecret = "";
+  currentPinBuffer = "";
+  updatePinDots();
+  $("lockError").textContent = "";
+  $("lockTitle").textContent = "ChatWithDiary Locked";
+  $("lockSubtitle").textContent = getActiveUserName() + " — 1 baar apna " + (state.lock.type === "pin" ? "4-Digit PIN" : "Pattern") + " daalein";
+
+  $("firstTimeSetupBox").style.display = "none";
+  $("lockEntrySection").style.display = "block";
+  $("forgetOtpBox").style.display = "none";
+  $("forgetLockBtn").style.display = "inline-block";
+  $("backFromForgetBtn").style.display = "none";
+  $("lockCancelBtn").style.display = "none";
+
+  switchLockTab(state.lock.type || "pin");
+  $("lockScreen").classList.add("active");
+}
+
+function lockAppNow() {
+  if (!state.lock.enabled || !state.lock.secret) {
+    openFirstTimeSetup();
+    return;
+  }
+  showUnlockScreen();
+}
+
+function openChangeLockSetup() {
+  toggleDrawer(false);
+  lockScreenMode = "change_setup";
+  setupTempSecret = "";
+  currentPinBuffer = "";
+  updatePinDots();
+  $("lockError").textContent = "";
+  $("lockTitle").textContent = "Change Screen Lock";
+  $("lockSubtitle").textContent = "Naya 4-Digit PIN ya Pattern 2 baar daal kar confirm karein";
+
+  $("firstTimeSetupBox").style.display = "none";
+  $("lockEntrySection").style.display = "block";
+  $("forgetOtpBox").style.display = "none";
+  $("forgetLockBtn").style.display = "none";
+  $("backFromForgetBtn").style.display = "none";
+  $("lockCancelBtn").style.display = "inline-block";
+
+  switchLockTab(state.lock.type || "pin");
+  $("lockScreen").classList.add("active");
+}
+
+function cancelLockSetup() {
+  setupTempSecret = "";
+  currentPinBuffer = "";
+  $("lockScreen").classList.remove("active");
+}
+
+function switchLockTab(mode) {
+  activeLockTab = mode;
+  $("tabPin").classList.toggle("active", mode === "pin");
+  $("tabPattern").classList.toggle("active", mode === "pattern");
+  $("pinLockBox").style.display = mode === "pin" ? "block" : "none";
+  $("patternLockBox").style.display = mode === "pattern" ? "block" : "none";
+  currentPinBuffer = "";
+  updatePinDots();
+  $("lockError").textContent = "";
+  if (mode === "pattern") drawPatternBoard([]);
+}
+
+function validateFirstTimeFields() {
+  if (lockScreenMode !== "first_setup") return true;
+  var nameVal = ($("setupNameInput").value || "").trim();
+  var mobVal = ($("setupMobileInput").value || "").trim();
+  var agreed = $("setupAgreeCheck").checked;
+
+  if (!nameVal) {
+    $("lockError").textContent = "Pehle apna Name likhein!";
+    return false;
+  }
+  if (!mobVal || mobVal.replace(/\D/g, "").length < 7) {
+    $("lockError").textContent = "Pehle apna sahi Mobile Number likhein!";
+    return false;
+  }
+  if (!agreed) {
+    $("lockError").textContent = "Pehle Privacy & Agreement checkbox tick karein!";
+    return false;
+  }
+  return true;
+}
+
+function pressPin(digit) {
+  if (currentPinBuffer.length >= 4) return;
+  if (!validateFirstTimeFields()) return;
+  currentPinBuffer += digit;
+  updatePinDots();
+  if (currentPinBuffer.length === 4) {
+    setTimeout(function() { verifyOrSaveSecret("pin", currentPinBuffer); }, 120);
+  }
+}
+function clearPinInput() { currentPinBuffer = ""; updatePinDots(); }
+function backPinInput() { currentPinBuffer = currentPinBuffer.slice(0, -1); updatePinDots(); }
+function updatePinDots() {
+  var dots = document.querySelectorAll("#pinDots .pin-dot");
+  dots.forEach(function(d, i) { d.classList.toggle("filled", i < currentPinBuffer.length); });
+}
+
+function verifyOrSaveSecret(type, value) {
+  if (lockScreenMode === "first_setup" || lockScreenMode === "change_setup") {
+    if (!validateFirstTimeFields()) {
+      currentPinBuffer = "";
+      updatePinDots();
+      drawPatternBoard([]);
+      return;
+    }
+
+    if (!setupTempSecret) {
+      setupTempSecret = type + ":" + value;
+      currentPinBuffer = "";
+      updatePinDots();
+      drawPatternBoard([]);
+      $("lockSubtitle").textContent = "Confirm karne ke liye wahi " + (type === "pin" ? "PIN" : "Pattern") + " doosri baar daalein";
+      $("lockError").textContent = "";
+    } else if (setupTempSecret === type + ":" + value) {
+      if (lockScreenMode === "first_setup") {
+        var nameVal = ($("setupNameInput").value || "").trim();
+        var mobVal = ($("setupMobileInput").value || "").trim();
+        state.onboarded = true;
+        state.agreedTerms = true;
+        state.userName = nameVal;
+        state.registeredMobile = mobVal;
+        state.bio.userName = nameVal;
+        state.bio.contactNumber = mobVal;
+      }
+      state.lock.enabled = true;
+      state.lock.type = type;
+      state.lock.secret = value;
+      saveState();
+
+      $("greetingNameDisplay").textContent = getActiveUserName();
+      renderVault();
+      renderChat();
+      $("lockScreen").classList.remove("active");
+      showToast("✓ Screen Lock set ho gaya! Agli baar 1 tap mein khulega.");
+    } else {
+      setupTempSecret = "";
+      currentPinBuffer = "";
+      updatePinDots();
+      drawPatternBoard([]);
+      $("lockError").textContent = "Match nahi hua! Dobara pehli baar se daalein.";
+    }
+  } else {
+    // UNLOCK MODE: ONLY ONE TIME ENTRY NEEDED
+    if (state.lock.type === type && state.lock.secret === value) {
+      $("lockScreen").classList.remove("active");
+      currentPinBuffer = "";
+      updatePinDots();
+      $("greetingNameDisplay").textContent = getActiveUserName();
+      renderVault();
+      renderChat();
+    } else {
+      currentPinBuffer = "";
+      updatePinDots();
+      drawPatternBoard([]);
+      $("lockError").textContent = "Galat " + (type === "pin" ? "PIN" : "Pattern") + "! Dobara koshish karein.";
+    }
+  }
+}
+
+/* FORGET PIN / PATTERN VIA REGISTERED MOBILE OR EMAIL OTP */
+function normalizePhoneDigits(p) {
+  return String(p || "").replace(/\D/g, "");
+}
+
+function openForgetOtp() {
+  $("lockError").textContent = "";
+  $("lockEntrySection").style.display = "none";
+  $("forgetLockBtn").style.display = "none";
+  $("forgetOtpBox").style.display = "flex";
+  $("otpVerifyStep").style.display = "none";
+  $("recoveryContactInput").value = "";
+  $("otpCodeInput").value = "";
+  $("backFromForgetBtn").style.display = "inline-block";
+  $("lockTitle").textContent = "Forget PIN / Pattern";
+  $("lockSubtitle").textContent = "MyBio mein registered Mobile Number ya Email verify karein";
+}
+
+function closeForgetOtp() {
+  showUnlockScreen();
+}
+
+function sendRecoveryOtp() {
+  var entered = ($("recoveryContactInput").value || "").trim();
+  if (!entered) {
+    $("lockError").textContent = "Apna registered Mobile Number ya Email daalein.";
+    return;
+  }
+
+  var regMobile = (state.bio.contactNumber || state.registeredMobile || "").trim();
+  var regEmail = (state.bio.email || state.registeredEmail || "").trim().toLowerCase();
+
+  var enteredDigits = normalizePhoneDigits(entered);
+  var regDigits = normalizePhoneDigits(regMobile);
+
+  var mobileMatches = enteredDigits.length >= 7 && regDigits.length >= 7 &&
+    (enteredDigits === regDigits || enteredDigits.slice(-10) === regDigits.slice(-10));
+  var emailMatches = entered.indexOf("@") !== -1 && regEmail && entered.toLowerCase() === regEmail;
+
+  if (!mobileMatches && !emailMatches) {
+    $("lockError").textContent = "Yeh number ya email aapke MyBio profile se match nahi karta!";
+    return;
+  }
+
+  $("lockError").textContent = "";
+  generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+  $("generatedOtpBanner").innerHTML =
+    "Aapke registered contact (<b>" + esc(entered) + "</b>) ka verification OTP hai:<br>" +
+    "<span style='font-size:18px;font-weight:800;letter-spacing:3px;color:#fff;'>" + generatedOtpCode + "</span>";
+  $("otpVerifyStep").style.display = "flex";
+  showToast("OTP bhej diya gaya hai!");
+}
+
+function verifyRecoveryOtp() {
+  var code = ($("otpCodeInput").value || "").trim();
+  if (!code || code !== generatedOtpCode) {
+    $("lockError").textContent = "Galat OTP! Sahi 6-digit OTP daalein.";
+    return;
+  }
+  generatedOtpCode = "";
+  showToast("✓ OTP Verified! Ab apna naya PIN ya Pattern set karein.");
+  openChangeLockSetup();
+  $("lockCancelBtn").style.display = "none";
+}
+
+/* PATTERN LOCK CANVAS */
+var pCanvas = $("patternCanvas");
+var pCtx = pCanvas.getContext("2d");
+var patternNodes = [];
+var selectedNodes = [];
+var isDrawingPattern = false;
+
+for (var r = 0; r < 3; r++) {
+  for (var c = 0; c < 3; c++) {
+    patternNodes.push({ id: r * 3 + c + 1, x: 42 + c * 68, y: 42 + r * 68 });
+  }
+}
+
+function drawPatternBoard(activeList, curPt) {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  if (activeList.length > 0) {
+    pCtx.strokeStyle = "#10b981";
+    pCtx.lineWidth = 4;
+    pCtx.lineCap = "round";
+    pCtx.lineJoin = "round";
+    pCtx.beginPath();
+    activeList.forEach(function(id, idx) {
+      var n = patternNodes[id - 1];
+      if (idx === 0) pCtx.moveTo(n.x, n.y);
+      else pCtx.lineTo(n.x, n.y);
+    });
+    if (curPt) pCtx.lineTo(curPt.x, curPt.y);
+    pCtx.stroke();
+  }
+  patternNodes.forEach(function(n) {
+    var active = activeList.indexOf(n.id) !== -1;
+    pCtx.beginPath();
+    pCtx.arc(n.x, n.y, active ? 15 : 11, 0, Math.PI * 2);
+    pCtx.fillStyle = active ? "rgba(16,185,129,0.22)" : "#16223b";
+    pCtx.fill();
+    pCtx.lineWidth = 2;
+    pCtx.strokeStyle = active ? "#10b981" : "#475569";
+    pCtx.stroke();
+
+    pCtx.beginPath();
+    pCtx.arc(n.x, n.y, 4.5, 0, Math.PI * 2);
+    pCtx.fillStyle = active ? "#10b981" : "#94a3b8";
+    pCtx.fill();
+  });
+}
+
+function getCanvasPt(e) {
+  var rect = pCanvas.getBoundingClientRect();
+  var touch = e.touches ? e.touches[0] : e;
+  return {
+    x: (touch.clientX - rect.left) * (pCanvas.width / rect.width),
+    y: (touch.clientY - rect.top) * (pCanvas.height / rect.height)
+  };
+}
+
+function handlePatternMove(e) {
+  if (!isDrawingPattern) return;
+  if (e.cancelable) e.preventDefault();
+  var pt = getCanvasPt(e);
+  patternNodes.forEach(function(n) {
+    if (selectedNodes.indexOf(n.id) === -1 && Math.hypot(pt.x - n.x, pt.y - n.y) < 24) {
+      selectedNodes.push(n.id);
+    }
+  });
+  drawPatternBoard(selectedNodes, pt);
+}
+
+function finishPatternDraw() {
+  if (!isDrawingPattern) return;
+  isDrawingPattern = false;
+  if (!validateFirstTimeFields()) {
+    selectedNodes = [];
+    drawPatternBoard([]);
+    return;
+  }
+  if (selectedNodes.length >= 4) {
+    var code = selectedNodes.join("-");
+    drawPatternBoard(selectedNodes);
+    setTimeout(function() {
+      verifyOrSaveSecret("pattern", code);
+      selectedNodes = [];
+      drawPatternBoard([]);
+    }, 180);
+  } else if (selectedNodes.length > 0) {
+    $("lockError").textContent = "Kam se kam 4 dots connect karein.";
+    selectedNodes = [];
+    drawPatternBoard([]);
+  }
+}
+
+pCanvas.addEventListener("touchstart", function(e) {
+  isDrawingPattern = true;
+  selectedNodes = [];
+  handlePatternMove(e);
+}, { passive: false });
+pCanvas.addEventListener("touchmove", handlePatternMove, { passive: false });
+pCanvas.addEventListener("touchend", finishPatternDraw);
+
+pCanvas.addEventListener("mousedown", function(e) {
+  isDrawingPattern = true;
+  selectedNodes = [];
+  handlePatternMove(e);
+});
+window.addEventListener("mousemove", handlePatternMove);
+window.addEventListener("mouseup", finishPatternDraw);
+
+/* ================= CHATBOARD LOGIC ================= */
+var customDateStr = "";
+var mediaRecorder = null;
+var audioChunks = [];
+
+function editUserName() {
+  var n = prompt("Apna naam likhein:", getActiveUserName());
+  if (n && n.trim()) {
+    state.userName = n.trim();
+    state.bio.userName = n.trim();
+    saveState();
+    $("greetingNameDisplay").textContent = getActiveUserName();
+    renderVault();
+    showToast("User name update ho gaya.");
+  }
+}
+
+function togglePlusMenu() {
+  $("plusMenu").classList.toggle("hidden");
+}
+document.addEventListener("click", function(e) {
+  if (!e.target.closest("#plusMenu") && !e.target.closest("#plusBtn")) {
+    $("plusMenu").classList.add("hidden");
+  }
+});
+
+function triggerCamera() {
+  $("plusMenu").classList.add("hidden");
+  $("cameraInput").click();
+}
+function triggerFileUpload() {
+  $("plusMenu").classList.add("hidden");
+  $("fileInput").click();
+}
+function triggerDatePicker() {
+  $("plusMenu").classList.add("hidden");
+  if ($("hiddenDateInput").showPicker) $("hiddenDateInput").showPicker();
+  else $("hiddenDateInput").click();
+}
+function applyCustomDate(val) {
+  if (!val) return;
+  var parts = val.split("-");
+  customDateStr = parts[2] + "/" + parts[1] + "/" + parts[0];
+  $("activeDateLabel").textContent = customDateStr;
+  $("dateBanner").classList.remove("hidden");
+}
+function clearCustomDate() {
+  customDateStr = "";
+  $("hiddenDateInput").value = "";
+  $("dateBanner").classList.add("hidden");
+}
+
+function formatTodayDate() {
+  var now = new Date();
+  var d = String(now.getDate()).padStart(2, "0");
+  var m = String(now.getMonth() + 1).padStart(2, "0");
+  var y = now.getFullYear();
+  return d + "/" + m + "/" + y;
+}
+function formatTimeNow() {
+  return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function handleFileSelected(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var caption = $("chatInput").value.trim();
+  $("chatInput").value = "";
+  var reader = new FileReader();
+  reader.onload = function() {
+    var entry = {
+      id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      role: "user",
+      type: file.type.indexOf("image/") === 0 ? "image" : file.type.indexOf("video/") === 0 ? "video" : "file",
+      text: caption || file.name,
+      fileName: file.name,
+      mediaData: reader.result,
+      dateLabel: customDateStr || formatTodayDate(),
+      timeLabel: formatTimeNow(),
+      timestamp: Date.now()
+    };
+    saveChatEntryDB(entry);
+    clearCustomDate();
+  };
+  reader.readAsDataURL(file);
+  input.value = "";
+}
+
+async function toggleVoiceRecord() {
+  var btn = $("micBtn");
+  if (mediaRecorder && mediaRecorder.state === "recording") {
+    mediaRecorder.stop();
+    btn.classList.remove("recording");
+    return;
+  }
+  try {
+    var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = function(e) { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = function() {
+      stream.getTracks().forEach(function(t) { t.stop(); });
+      var blob = new Blob(audioChunks, { type: "audio/webm" });
+      var reader = new FileReader();
+      reader.onload = function() {
+        var note = prompt("Voice note ke liye chota keyword/yaad likhein (optional):") || "Voice Recording";
+        saveChatEntryDB({
+          id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          role: "user",
+          type: "audio",
+          text: note.trim(),
+          mediaData: reader.result,
+          dateLabel: customDateStr || formatTodayDate(),
+          timeLabel: formatTimeNow(),
+          timestamp: Date.now()
+        });
+        clearCustomDate();
+      };
+      reader.readAsDataURL(blob);
+    };
+    mediaRecorder.start();
+    btn.classList.add("recording");
+    showToast("Recording chalu hai... rokne ke liye mic dabayein");
+  } catch (err) {
+    showToast("Mic permission nahi mili.");
+  }
+}
+
+/* STRICT MEMORY QUERY DETECTOR & RETRIEVAL */
+function isQuestionQuery(txt) {
+  var q = txt.toLowerCase().trim();
+  if (q.endsWith("?")) return true;
+  var triggers = [
+    "batao", "bataiye", "bata", "kab", "kya", "kaun", "konsa", "konsi",
+    "kahan", "kidhar", "kis", "kitne", "yaad", "dikhao", "show", "when",
+    "what", "where", "who", "which", "tell me", "assalam", "salam"
+  ];
+  var hasQuestionWord = triggers.some(function(w) {
+    return new RegExp("\\b" + w, "i").test(q);
+  });
+  var looksLikeStatement = /^(aaj|kal|maine|mera|meri|mere|note|save|yaad rakhna)\b/i.test(q) && q.indexOf("?") === -1;
+  if (looksLikeStatement && !/(batao|bataiye|kab|konsa|konsi|kya tha|kya thi)/i.test(q)) return false;
+  return hasQuestionWord;
+}
+
+function searchSavedMemories(query) {
+  var stopWords = {
+    assalamualikum:1, assalamualaikum:1, salam:1, walaikum:1, maine:1, mujhe:1, muje:1,
+    batao:1, bataiye:1, bata:1, kab:1, kya:1, kaun:1, konsa:1, konsi:1, kahan:1, kis:1,
+    ko:1, ka:1, ki:1, ke:1, se:1, me:1, mein:1, par:1, pe:1, tha:1, thi:1, the:1,
+    hai:1, hain:1, din:1, tarik:1, tarikh:1, date:1, us:1, jab:1, aur:1, ek:1, wo:1, o:1,
+    what:1, when:1, where:1, who:1, which:1, the:1, is:1, was:1, on:1, in:1, at:1, my:1, i:1
+  };
+
+  var userSaved = chatEntries.filter(function(e) { return e.role === "user" && e.type !== "query"; });
+  var dateMatch = query.match(/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\b/);
+  var cleanTokens = query.toLowerCase()
+    .replace(/[^a-z0-9\s\/\-]/gi, " ")
+    .split(/\s+/)
+    .filter(function(w) { return w.length > 1 && !stopWords[w]; });
+
+  if (dateMatch) {
+    var targetDate = dateMatch[1].replace(/-/g, "/");
+    var byDate = userSaved.filter(function(e) {
+      return (e.dateLabel || "").indexOf(targetDate) !== -1 || (e.text || "").indexOf(targetDate) !== -1;
+    });
+    if (byDate.length) return byDate;
+  }
+
+  if (!cleanTokens.length) return [];
+
+  var scored = userSaved.map(function(entry) {
+    var hay = ((entry.text || "") + " " + (entry.dateLabel || "") + " " + (entry.fileName || "")).toLowerCase();
+    var score = 0;
+    cleanTokens.forEach(function(tok) {
+      if (hay.indexOf(tok) !== -1) score += 1;
+    });
+    return { entry: entry, score: score };
+  }).filter(function(x) { return x.score > 0; });
+
+  scored.sort(function(a, b) { return b.score - a.score || b.entry.timestamp - a.entry.timestamp; });
+  return scored.slice(0, 3).map(function(x) { return x.entry; });
+}
+
+async function sendMessage() {
+  var input = $("chatInput");
+  var text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+
+  var dateToUse = customDateStr || formatTodayDate();
+  var timeToUse = formatTimeNow();
+  clearCustomDate();
+  var uName = getActiveUserName();
+
+  if (isQuestionQuery(text)) {
+    await saveChatEntryDB({
+      id: Date.now() + "_q",
+      role: "user",
+      type: "query",
+      text: text,
+      dateLabel: dateToUse,
+      timeLabel: timeToUse,
+      timestamp: Date.now()
+    });
+
+    var matches = searchSavedMemories(text);
+    var hasSalam = /salam/i.test(text);
+    var prefix = hasSalam ? ("Walaikum Assalam " + uName + ", ") : (uName + ", ");
+
+    var replyText = "";
+    var attachedMedia = null;
+
+    if (matches.length > 0) {
+      var lines = matches.map(function(m) { return "• [" + m.dateLabel + "]: " + m.text; });
+      replyText = prefix + "aapke saved record ke mutabiq:\n" + lines.join("\n");
+      var withMedia = matches.find(function(m) { return m.mediaData; });
+      if (withMedia) {
+        attachedMedia = {
+          type: withMedia.type,
+          mediaData: withMedia.mediaData,
+          fileName: withMedia.fileName
+        };
+      }
+    } else {
+      replyText = uName + ", aapne mujhe iske baare mein kuch bhi jaankari nahi di.";
+    }
+
+    await saveChatEntryDB({
+      id: (Date.now() + 1) + "_bot",
+      role: "bot",
+      type: attachedMedia ? attachedMedia.type : "text",
+      text: replyText,
+      mediaData: attachedMedia ? attachedMedia.mediaData : null,
+      fileName: attachedMedia ? attachedMedia.fileName : null,
+      dateLabel: dateToUse,
+      timeLabel: formatTimeNow(),
+      timestamp: Date.now() + 1
+    });
+  } else {
+    // STRICT SILENT SAVE: Only ✓✓ tick, ZERO bot reply!
+    await saveChatEntryDB({
+      id: Date.now() + "_m",
+      role: "user",
+      type: "text",
+      text: text,
+      dateLabel: dateToUse,
+      timeLabel: timeToUse,
+      timestamp: Date.now()
+    });
+  }
+}
+
+function renderChat() {
+  var box = $("chatMessages");
+  var uName = getActiveUserName();
+  if (!chatEntries.length) {
+    box.innerHTML =
+      '<div class="msg bot">' +
+      'Assalamualikum <b>' + esc(uName) + '</b>. Yeh aapka offline personal memory board hai. Jo bhi likhenge, bolenge ya upload karenge woh bina kisi extra comment ke sirf <b>✓✓</b> ke saath save hoga.' +
+      '</div>';
+    return;
+  }
+
+  box.innerHTML = chatEntries.map(function(m) {
+    var mediaHtml = "";
+    if (m.mediaData) {
+      if (m.type === "image") {
+        mediaHtml = '<div class="msg-media"><img src="' + m.mediaData + '" alt="Saved photo"></div>';
+      } else if (m.type === "video") {
+        mediaHtml = '<div class="msg-media"><video src="' + m.mediaData + '" controls></video></div>';
+      } else if (m.type === "audio") {
+        mediaHtml = '<div class="msg-media"><audio src="' + m.mediaData + '" controls></audio></div>';
+      } else if (m.type === "file") {
+        mediaHtml = '<a class="file-chip" href="' + m.mediaData + '" download="' + esc(m.fileName || "file") + '">📄 ' + esc(m.fileName || "File") + '</a>';
+      }
+    }
+
+    var formattedText = esc(m.text || "").split("\n").join("<br>");
+    return (
+      '<div class="msg ' + m.role + '">' +
+      (m.role === "user" && m.type !== "query" ? '<div class="msg-date-tag">📅 ' + esc(m.dateLabel) + '</div>' : '') +
+      mediaHtml +
+      '<div>' + formattedText + '</div>' +
+      '<div class="msg-meta">' +
+      '<button type="button" class="msg-del" onclick="deleteChatEntryDB(\'' + m.id + '\')" title="Delete">🗑</button>' +
+      '<span>' + esc(m.timeLabel) + '</span>' +
+      (m.role === "user" ? '<span class="ticks">✓✓</span>' : '') +
+      '</div>' +
+      '</div>'
+    );
+  }).join("");
+
+  box.scrollTop = box.scrollHeight;
+}
+
+/* ================= LEFT VAULT PANEL ================= */
+var activeVaultSection = null;
+
+function toggleDrawer(open) {
+  if (open) activeVaultSection = null;
+  renderVault();
+  $("vaultPanel").classList.toggle("open", open);
+  $("drawerBackdrop").classList.toggle("show", open);
+}
+
+function openVaultSection(sec) {
+  activeVaultSection = sec;
+  renderVault();
+}
+
+function backToVaultMenu() {
+  activeVaultSection = null;
+  renderVault();
+}
+
+function quickAddForCategory(type) {
+  if (type === "bio") {
+    openBioForm();
+  } else {
+    openVaultForm(type, null);
+  }
+}
+
+var vaultSchemas = {
+  bank: {
+    title: "Bank Details",
+    fields: [
+      ["holderName", "Account Holder Name"],
+      ["bankName", "Bank Name"],
+      ["accountNumber", "Account Number"],
+      ["ifsc", "IFSC / IBAN / Routing Code"],
+      ["branch", "Branch / Notes"]
+    ]
+  },
+  social: {
+    title: "Social Media Handles",
+    fields: [
+      ["platform", "Platform (YouTube, Instagram, Facebook, X...)"],
+      ["accountName", "Channel / Account Name"],
+      ["handle", "Username / Handle / ID"],
+      ["url", "Profile / Channel URL"],
+      ["videoUrl", "Featured / Sample Video URL (optional)"],
+      ["notes", "Notes"]
+    ]
+  },
+  pass: {
+    title: "Username & Password",
+    fields: [
+      ["authName", "Authorization Name"],
+      ["appName", "App / Website Name"],
+      ["userName", "User Name"],
+      ["password", "Password"],
+      ["urlLink", "URL Link"],
+      ["loginPageUrl", "Login Page URL"]
+    ]
+  }
+};
+
+var activeFormType = null;
+var editingRecordId = null;
+var tempBioPhotoData = "";
+
+function normalizeUrl(u) {
+  var s = (u || "").trim();
+  if (!s) return "";
+  if (/^https?:\/\//i.test(s)) return s;
+  return "https://" + s;
+}
+
+function getBioSocialLinks() {
+  return Object.assign({ youtube: "", instagram: "", facebook: "", twitter: "" }, state.bio.socialLinks || {});
+}
+
+function renderBioCardHtml() {
+  var b = state.bio;
+  var displayName = getActiveUserName();
+  var initials = (displayName || "U").slice(0, 2).toUpperCase();
+  var sl = getBioSocialLinks();
+
+  var iconRowItems = [];
+  if (sl.youtube) {
+    iconRowItems.push('<a class="social-icon-pill si-yt" href="' + esc(normalizeUrl(sl.youtube)) + '" target="_blank" rel="noopener" title="YouTube">' + SOCIAL_SVGS.youtube + '</a>');
+  }
+  if (sl.instagram) {
+    iconRowItems.push('<a class="social-icon-pill si-ig" href="' + esc(normalizeUrl(sl.instagram)) + '" target="_blank" rel="noopener" title="Instagram">' + SOCIAL_SVGS.instagram + '</a>');
+  }
+  if (sl.facebook) {
+    iconRowItems.push('<a class="social-icon-pill si-fb" href="' + esc(normalizeUrl(sl.facebook)) + '" target="_blank" rel="noopener" title="Facebook">' + SOCIAL_SVGS.facebook + '</a>');
+  }
+  if (sl.twitter) {
+    iconRowItems.push('<a class="social-icon-pill si-tw" href="' + esc(normalizeUrl(sl.twitter)) + '" target="_blank" rel="noopener" title="Twitter / X">' + SOCIAL_SVGS.twitter + '</a>');
+  }
+
+  return (
+    '<div class="bio-id-card">' +
+      '<div class="bio-top">' +
+        (b.photo
+          ? '<img class="bio-avatar" src="' + b.photo + '" alt="Bio Photo">'
+          : '<div class="bio-avatar">' + esc(initials) + '</div>') +
+        '<div class="bio-head-text">' +
+          '<h4>' + esc(displayName) + '</h4>' +
+          '<p>' + esc(b.userProfile || "Tap Edit Bio to add profile") + '</p>' +
+          '<span class="bio-tag">✓ ChatWithDiary ID</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="bio-rows">' +
+        (b.contactNumber ? '<div class="bio-row"><b>📞</b> <span>' + esc(b.contactNumber) + '</span></div>' : '') +
+        (b.email ? '<div class="bio-row"><b>✉</b> <span>' + esc(b.email) + '</span></div>' : '') +
+        (b.education ? '<div class="bio-row"><b>🎓</b> <span>' + esc(b.education) + '</span></div>' : '') +
+        (b.address ? '<div class="bio-row"><b>📍</b> <span>' + esc(b.address) + '</span></div>' : '') +
+      '</div>' +
+      (iconRowItems.length ? '<div class="bio-social-icons-row">' + iconRowItems.join("") + '</div>' : '') +
+      '<div class="bio-actions">' +
+        '<button type="button" class="sec" onclick="openBioForm()">Edit Bio</button>' +
+        '<button type="button" class="sec" onclick="copyBioText()">Copy</button>' +
+        '<button type="button" onclick="downloadBioPng()">PNG</button>' +
+        '<button type="button" onclick="shareBioCard()">Share</button>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+function renderVault() {
+  var area = $("vaultContentArea");
+  var q = ($("vaultSearchInput").value || "").trim().toLowerCase();
+
+  if (q) {
+    var html = '<div class="subview-bar"><span class="subview-title">Search Results</span><button type="button" class="back-vault-btn" onclick="$(\'vaultSearchInput\').value=\'\';renderVault();">✕ Clear</button></div>';
+    var foundAny = false;
+
+    if (JSON.stringify(state.bio).toLowerCase().indexOf(q) !== -1) {
+      foundAny = true;
+      html += renderBioCardHtml();
+    }
+
+    ["bank", "social", "pass"].forEach(function(type) {
+      var items = (state.vault[type] || []).filter(function(it) {
+        return JSON.stringify(it).toLowerCase().indexOf(q) !== -1;
+      });
+      items.forEach(function(it) {
+        foundAny = true;
+        html += renderSingleVaultCard(type, it);
+      });
+    });
+
+    if (!foundAny) {
+      html += '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:24px 10px;">Koi matching record nahi mila.</div>';
+    }
+    area.innerHTML = html;
+    return;
+  }
+
+  // 1. CLEAN 4-CARD OVERVIEW
+  if (!activeVaultSection) {
+    var bioSub = state.bio.userProfile || state.bio.contactNumber || getActiveUserName();
+    var bankCnt = (state.vault.bank || []).length;
+    var socialCnt = (state.vault.social || []).length;
+    var passCnt = (state.vault.pass || []).length;
+
+    area.innerHTML =
+      '<div class="cat-menu-card">' +
+        '<div class="cat-menu-top" onclick="openVaultSection(\'bio\')">' +
+          '<div class="cat-menu-left">' +
+            '<div class="cat-icon-box">🪪</div>' +
+            '<div class="cat-menu-text"><strong>MyBio</strong><span>' + esc(bioSub) + '</span></div>' +
+          '</div>' +
+          '<div class="cat-menu-right"><span class="cat-pill">ID Card</span><span class="cat-arrow">›</span></div>' +
+        '</div>' +
+        '<div class="cat-card-foot">' +
+          '<span class="cat-open-link" onclick="openVaultSection(\'bio\')">View / Share Card</span>' +
+          '<button type="button" class="cat-add-btn" onclick="quickAddForCategory(\'bio\')">+ Edit Bio</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cat-menu-card">' +
+        '<div class="cat-menu-top" onclick="openVaultSection(\'bank\')">' +
+          '<div class="cat-menu-left">' +
+            '<div class="cat-icon-box">🏦</div>' +
+            '<div class="cat-menu-text"><strong>Bank Details</strong><span>Multiple bank accounts & IFSC</span></div>' +
+          '</div>' +
+          '<div class="cat-menu-right"><span class="cat-pill">' + bankCnt + '</span><span class="cat-arrow">›</span></div>' +
+        '</div>' +
+        '<div class="cat-card-foot">' +
+          '<span class="cat-open-link" onclick="openVaultSection(\'bank\')">Open List (' + bankCnt + ')</span>' +
+          '<button type="button" class="cat-add-btn" onclick="quickAddForCategory(\'bank\')">+ Add New</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cat-menu-card">' +
+        '<div class="cat-menu-top" onclick="openVaultSection(\'social\')">' +
+          '<div class="cat-menu-left">' +
+            '<div class="cat-icon-box">🌐</div>' +
+            '<div class="cat-menu-text"><strong>Social Media Handles</strong><span>Channel URL, Video URL & Profiles</span></div>' +
+          '</div>' +
+          '<div class="cat-menu-right"><span class="cat-pill">' + socialCnt + '</span><span class="cat-arrow">›</span></div>' +
+        '</div>' +
+        '<div class="cat-card-foot">' +
+          '<span class="cat-open-link" onclick="openVaultSection(\'social\')">Open List (' + socialCnt + ')</span>' +
+          '<button type="button" class="cat-add-btn" onclick="quickAddForCategory(\'social\')">+ Add New</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cat-menu-card">' +
+        '<div class="cat-menu-top" onclick="openVaultSection(\'pass\')">' +
+          '<div class="cat-menu-left">' +
+            '<div class="cat-icon-box">🔑</div>' +
+            '<div class="cat-menu-text"><strong>Username & Password</strong><span>Multiple app & website logins</span></div>' +
+          '</div>' +
+          '<div class="cat-menu-right"><span class="cat-pill">' + passCnt + '</span><span class="cat-arrow">›</span></div>' +
+        '</div>' +
+        '<div class="cat-card-foot">' +
+          '<span class="cat-open-link" onclick="openVaultSection(\'pass\')">Open List (' + passCnt + ')</span>' +
+          '<button type="button" class="cat-add-btn" onclick="quickAddForCategory(\'pass\')">+ Add New</button>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+
+  // 2. OPENED SECTION DETAIL VIEW
+  if (activeVaultSection === "bio") {
+    area.innerHTML =
+      '<div class="subview-bar">' +
+        '<button type="button" class="back-vault-btn" onclick="backToVaultMenu()">← Back</button>' +
+        '<span class="subview-title">MyBio Digital Card</span>' +
+      '</div>' +
+      renderBioCardHtml();
+    return;
+  }
+
+  var type = activeVaultSection;
+  var items = state.vault[type] || [];
+
+  var listHtml = items.length
+    ? items.map(function(it) { return renderSingleVaultCard(type, it); }).join("")
+    : '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:18px 10px;background:var(--card);border-radius:12px;border:1px dashed var(--line);">Abhi koi record save nahi hai.</div>';
+
+  area.innerHTML =
+    '<div class="subview-bar">' +
+      '<button type="button" class="back-vault-btn" onclick="backToVaultMenu()">← Back</button>' +
+      '<button type="button" class="cat-add-btn" onclick="openVaultForm(\'' + type + '\')">+ Add New</button>' +
+    '</div>' +
+    listHtml;
+}
+
+function renderSingleVaultCard(type, it) {
+  var title = it.accountName || it.bankName || it.platform || it.appName || it.authName || "Saved Record";
+  var badge = type === "bank" ? "Bank" : type === "social" ? (it.platform || "Social") : "Login";
+  var lines = [];
+  if (type === "bank") {
+    if (it.holderName) lines.push("Holder: " + it.holderName);
+    if (it.accountNumber) lines.push("A/C: " + it.accountNumber);
+    if (it.ifsc) lines.push("IFSC: " + it.ifsc);
+  } else if (type === "social") {
+    if (it.handle) lines.push("Handle: " + it.handle);
+    if (it.url) lines.push("Channel: " + it.url);
+    if (it.videoUrl) lines.push("Video: " + it.videoUrl);
+  } else {
+    if (it.authName) lines.push("Auth: " + it.authName);
+    if (it.userName) lines.push("User: " + it.userName);
+    if (it.password) lines.push("Pass: ••••••••");
+  }
+
+  return (
+    '<div class="clean-vault-card">' +
+      '<div class="cvc-top" onclick="openDigitalCard(\'' + type + '\',\'' + it.id + '\')" style="cursor:pointer;">' +
+        '<strong>' + esc(title) + '</strong>' +
+        '<span class="cvc-badge">' + esc(badge) + '</span>' +
+      '</div>' +
+      '<div class="cvc-sub" onclick="openDigitalCard(\'' + type + '\',\'' + it.id + '\')" style="cursor:pointer;">' +
+        lines.map(esc).join("<br>") +
+      '</div>' +
+      '<div class="cvc-actions">' +
+        '<button type="button" class="mini-btn green" onclick="openDigitalCard(\'' + type + '\',\'' + it.id + '\')">Open Card</button>' +
+        '<button type="button" class="mini-btn" onclick="copyVaultItem(\'' + type + '\',\'' + it.id + '\')">Copy</button>' +
+        '<button type="button" class="mini-btn" onclick="openVaultForm(\'' + type + '\',\'' + it.id + '\')">Edit</button>' +
+        '<button type="button" class="mini-btn red" onclick="deleteVaultItem(\'' + type + '\',\'' + it.id + '\')">Delete</button>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+/* BIO FORM */
+var EDUCATION_OPTIONS = [
+  "",
+  "7th Pass",
+  "8th Pass",
+  "10th Pass (SSLC)",
+  "12th Pass (PUC / Inter)",
+  "ITI / Diploma",
+  "Degree (B.A / B.Com / B.Sc / BBA / BCA)",
+  "Engineering (B.E / B.Tech)",
+  "Post Graduate (M.A / M.Com / M.Sc / MBA / MCA)",
+  "PhD / Doctorate",
+  "Other"
+];
+
+function openBioForm() {
+  activeFormType = "bio";
+  editingRecordId = null;
+  tempBioPhotoData = state.bio.photo || "";
+  var b = state.bio;
+  var sl = getBioSocialLinks();
+  var hasPhoto = Boolean(tempBioPhotoData);
+
+  var curEdu = (b.education || "").trim();
+  var matchedEdu = EDUCATION_OPTIONS.find(function(opt) {
+    return opt && (opt.toLowerCase() === curEdu.toLowerCase() || opt.toLowerCase().indexOf(curEdu.toLowerCase()) !== -1);
+  });
+  var selectedEduVal = matchedEdu || (curEdu ? "Other" : "");
+
+  var eduSelectHtml = EDUCATION_OPTIONS.map(function(opt) {
+    var label = opt || "-- Select Education --";
+    return '<option value="' + esc(opt) + '" ' + (selectedEduVal === opt ? 'selected' : '') + '>' + esc(label) + '</option>';
+  }).join("");
+
+  $("formModalTitle").textContent = "Edit MyBio Master Card";
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group">' +
+      '<label>User Photo</label>' +
+      '<div class="photo-upload-box">' +
+        '<div class="photo-upload-left">' +
+          '<div class="photo-mini-thumb" id="bioPhotoMiniThumb">' +
+            (hasPhoto ? '<img src="' + tempBioPhotoData + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">' : '📷') +
+          '</div>' +
+          '<span class="photo-status-txt ' + (hasPhoto ? 'done' : '') + '" id="bioPhotoStatusTxt">' +
+            (hasPhoto ? '✓ Photo Uploaded (Done)' : 'No photo selected') +
+          '</span>' +
+        '</div>' +
+        '<button type="button" class="photo-pick-btn ' + (hasPhoto ? 'done' : '') + '" id="bioPhotoPickBtn" onclick="$(\'bioPhotoFileInput\').click()">' +
+          (hasPhoto ? '✓ Done / Change' : 'Upload Photo') +
+        '</button>' +
+        '<input type="file" id="bioPhotoFileInput" accept="image/*" style="display:none" onchange="handleBioPhoto(this)">' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="f-group"><label>User Name</label><input name="userName" value="' + esc(b.userName || state.userName) + '" placeholder="Enter your full name"></div>' +
+    '<div class="f-group"><label>User Profile (Role / Bio)</label><input name="userProfile" value="' + esc(b.userProfile) + '" placeholder="e.g. Developer / Content Creator"></div>' +
+
+    '<div class="f-group">' +
+      '<label>Education</label>' +
+      '<select name="educationSelect" id="educationSelect" onchange="toggleCustomEduInput(this.value)">' + eduSelectHtml + '</select>' +
+      '<input name="educationCustom" id="educationCustom" value="' + esc(selectedEduVal === "Other" ? curEdu : "") + '" placeholder="Enter your education" style="margin-top:6px;display:' + (selectedEduVal === "Other" ? 'block' : 'none') + ';">' +
+    '</div>' +
+
+    '<div class="f-group">' +
+      '<label>Social Media Links (Icons show in 1 row on ID Card)</label>' +
+      '<div class="social-inputs-grid">' +
+        '<div class="social-input-row"><span class="si-badge-sm si-yt">' + SOCIAL_SVGS.youtube + '</span><input name="ytLink" value="' + esc(sl.youtube) + '" placeholder="YouTube link (https://youtube.com/...)"></div>' +
+        '<div class="social-input-row"><span class="si-badge-sm si-ig">' + SOCIAL_SVGS.instagram + '</span><input name="igLink" value="' + esc(sl.instagram) + '" placeholder="Instagram link (https://instagram.com/...)"></div>' +
+        '<div class="social-input-row"><span class="si-badge-sm si-fb">' + SOCIAL_SVGS.facebook + '</span><input name="fbLink" value="' + esc(sl.facebook) + '" placeholder="Facebook link (https://facebook.com/...)"></div>' +
+        '<div class="social-input-row"><span class="si-badge-sm si-tw">' + SOCIAL_SVGS.twitter + '</span><input name="twLink" value="' + esc(sl.twitter) + '" placeholder="Twitter / X link (https://x.com/...)"></div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="f-group"><label>Address</label><textarea name="address" rows="2" placeholder="Full address">' + esc(b.address) + '</textarea></div>' +
+    '<div class="f-group">' +
+      '<label>Contact Number (Used for Forget PIN OTP)</label>' +
+      '<input name="contactNumber" value="' + esc(b.contactNumber || state.registeredMobile) + '" placeholder="+91 / +966 ...">' +
+    '</div>' +
+    '<div class="f-group">' +
+      '<label>Email (Used for Forget PIN OTP)</label>' +
+      '<input name="email" type="email" value="' + esc(b.email || state.registeredEmail) + '" placeholder="name@email.com">' +
+      '<span class="f-hint">✓ Yahi Mobile Number aur Email Forget PIN OTP ke liye accept hoga.</span>' +
+    '</div>';
+
+  $("formModal").classList.remove("hidden");
+}
+
+function toggleCustomEduInput(val) {
+  var inp = $("educationCustom");
+  if (inp) inp.style.display = (val === "Other") ? "block" : "none";
+}
+
+function handleBioPhoto(inp) {
+  var f = inp.files && inp.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function() {
+    tempBioPhotoData = r.result;
+    var thumb = $("bioPhotoMiniThumb");
+    var st = $("bioPhotoStatusTxt");
+    var btn = $("bioPhotoPickBtn");
+    if (thumb) thumb.innerHTML = '<img src="' + tempBioPhotoData + '" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">';
+    if (st) {
+      st.textContent = "✓ Photo Uploaded (Done)";
+      st.classList.add("done");
+    }
+    if (btn) {
+      btn.textContent = "✓ Done";
+      btn.classList.add("done");
+    }
+    showToast("✓ Photo upload done!");
+  };
+  r.readAsDataURL(f);
+}
+
+/* BANK / SOCIAL / PASSWORD FORM */
+function openVaultForm(type, id) {
+  activeFormType = type;
+  editingRecordId = id || null;
+  var schema = vaultSchemas[type];
+  var old = id ? (state.vault[type] || []).find(function(x) { return x.id === id; }) : null;
+
+  $("formModalTitle").textContent = (old ? "Edit " : "Add New ") + schema.title;
+  $("vaultFormFields").innerHTML = schema.fields.map(function(pair) {
+    var key = pair[0], label = pair[1];
+    return (
+      '<div class="f-group">' +
+        '<label>' + label + '</label>' +
+        '<input name="' + key + '" value="' + esc(old ? old[key] || "" : "") + '" placeholder="Enter ' + label.toLowerCase() + '">' +
+      '</div>'
+    );
+  }).join("");
+  $("formModal").classList.remove("hidden");
+}
+
+function saveVaultRecord(e) {
+  e.preventDefault();
+  var fd = new FormData(e.target);
+
+  if (activeFormType === "bio") {
+    var eduSel = String(fd.get("educationSelect") || "").trim();
+    var eduCustom = String(fd.get("educationCustom") || "").trim();
+    var finalEdu = (eduSel === "Other") ? (eduCustom || "Other") : eduSel;
+
+    var yt = String(fd.get("ytLink") || "").trim();
+    var ig = String(fd.get("igLink") || "").trim();
+    var fb = String(fd.get("fbLink") || "").trim();
+    var tw = String(fd.get("twLink") || "").trim();
+
+    var summarySocials = [];
+    if (yt) summarySocials.push("YouTube");
+    if (ig) summarySocials.push("Instagram");
+    if (fb) summarySocials.push("Facebook");
+    if (tw) summarySocials.push("Twitter");
+
+    var newName = String(fd.get("userName") || "").trim() || state.userName || "User";
+    var newPhone = String(fd.get("contactNumber") || "").trim();
+    var newEmail = String(fd.get("email") || "").trim();
+
+    state.userName = newName;
+    if (newPhone) state.registeredMobile = newPhone;
+    if (newEmail) state.registeredEmail = newEmail;
+
+    state.bio = {
+      photo: tempBioPhotoData,
+      userName: newName,
+      userProfile: String(fd.get("userProfile") || "").trim(),
+      education: finalEdu,
+      socialLinks: {
+        youtube: yt,
+        instagram: ig,
+        facebook: fb,
+        twitter: tw
+      },
+      socialAccounts: summarySocials.join(", "),
+      address: String(fd.get("address") || "").trim(),
+      contactNumber: newPhone,
+      email: newEmail
+    };
+    saveState();
+    $("greetingNameDisplay").textContent = getActiveUserName();
+    closeModal("formModal");
+    renderVault();
+    showToast("MyBio Digital Card save ho gaya!");
+    return;
+  }
+
+  var schema = vaultSchemas[activeFormType];
+  var obj = { id: editingRecordId || (Date.now() + "_" + Math.random().toString(36).slice(2, 6)) };
+  var hasVal = false;
+  schema.fields.forEach(function(pair) {
+    var k = pair[0];
+    obj[k] = String(fd.get(k) || "").trim();
+    if (obj[k]) hasVal = true;
+  });
+  if (!hasVal) {
+    showToast("Kam se kam ek field bharein.");
+    return;
+  }
+
+  if (editingRecordId) {
+    var idx = state.vault[activeFormType].findIndex(function(x) { return x.id === editingRecordId; });
+    if (idx !== -1) state.vault[activeFormType][idx] = obj;
+  } else {
+    state.vault[activeFormType].unshift(obj);
+  }
+  saveState();
+  closeModal("formModal");
+  renderVault();
+  showToast("Record save ho gaya!");
+}
+
+function deleteVaultItem(type, id) {
+  if (!confirm("Is record ko delete karein?")) return;
+  state.vault[type] = state.vault[type].filter(function(x) { return x.id !== id; });
+  saveState();
+  renderVault();
+  showToast("Record delete ho gaya.");
+}
+
+function closeModal(id) {
+  $(id).classList.add("hidden");
+}
+
+/* ================= CLEAN TEXT COPY & PNG DIGITAL CARD GENERATOR ================= */
+function formatBioPlainText() {
+  var b = state.bio;
+  var sl = getBioSocialLinks();
+  var lines = [
+    "ChatWithDiary — Digital ID Card",
+    "------------------------------",
+    "Name: " + getActiveUserName()
+  ];
+  if (b.userProfile) lines.push("Profile: " + b.userProfile);
+  if (b.contactNumber) lines.push("Contact: " + b.contactNumber);
+  if (b.email) lines.push("Email: " + b.email);
+  if (b.education) lines.push("Education: " + b.education);
+  if (b.address) lines.push("Address: " + b.address);
+  if (sl.youtube) lines.push("YouTube: " + sl.youtube);
+  if (sl.instagram) lines.push("Instagram: " + sl.instagram);
+  if (sl.facebook) lines.push("Facebook: " + sl.facebook);
+  if (sl.twitter) lines.push("Twitter: " + sl.twitter);
+  return lines.join("\n");
+}
+
+function formatVaultItemText(type, item) {
+  var schema = vaultSchemas[type];
+  var lines = [schema.title, "------------------------------"];
+  schema.fields.forEach(function(pair) {
+    var k = pair[0], label = pair[1];
+    if (item[k]) {
+      var cleanLbl = label.replace(/\s*\(optional\)/i, "");
+      lines.push(cleanLbl + ": " + item[k]);
+    }
+  });
+  return lines.join("\n");
+}
+
+function copyTextToClipboard(txt) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).then(function() { showToast("Clean text copy ho gaya!"); });
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("Clean text copy ho gaya!");
+  }
+}
+
+function copyBioText() { copyTextToClipboard(formatBioPlainText()); }
+function copyVaultItem(type, id) {
+  var it = (state.vault[type] || []).find(function(x) { return x.id === id; });
+  if (it) copyTextToClipboard(formatVaultItemText(type, it));
+}
+
+function drawLogoOnCanvas(ctx, x, y, size) {
+  ctx.save();
+  var g = ctx.createLinearGradient(x, y, x + size, y + size);
+  g.addColorStop(0, "#10b981");
+  g.addColorStop(1, "#047857");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.roundRect(x, y, size, size, size * 0.25);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(x + size * 0.22, y + size * 0.24, size * 0.56, size * 0.44, size * 0.12);
+  ctx.fill();
+
+  ctx.fillStyle = "#047857";
+  ctx.fillRect(x + size * 0.31, y + size * 0.35, size * 0.36, size * 0.06);
+  ctx.fillStyle = "#10b981";
+  ctx.fillRect(x + size * 0.31, y + size * 0.47, size * 0.25, size * 0.06);
+  ctx.restore();
+}
+
+function drawSocialIconsRowOnCanvas(ctx, x, y, activePlatforms) {
+  if (!activePlatforms.length) return 0;
+  var curX = x;
+  activePlatforms.forEach(function(p) {
+    ctx.save();
+    if (p === "youtube") ctx.fillStyle = "#dc2626";
+    else if (p === "instagram") ctx.fillStyle = "#db2777";
+    else if (p === "facebook") ctx.fillStyle = "#1d4ed8";
+    else ctx.fillStyle = "#0f172a";
+
+    ctx.beginPath();
+    ctx.roundRect(curX, y, 42, 42, 11);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var shortLbl = p === "youtube" ? "YT" : p === "instagram" ? "IG" : p === "facebook" ? "FB" : "X";
+    ctx.fillText(shortLbl, curX + 21, y + 22);
+    ctx.restore();
+    curX += 54;
+  });
+  return 54;
+}
+
+function renderCardToPngBlob(title, badge, rows, photoDataUrl, socialPlatformsList) {
+  return new Promise(function(resolve) {
+    var W = 720;
+    var validRows = rows.filter(function(r) { return r.value; });
+    var activeSocials = socialPlatformsList || [];
+    var H = Math.max(390, 190 + validRows.length * 58 + (activeSocials.length ? 60 : 0) + (photoDataUrl ? 25 : 0));
+    var canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    var ctx = canvas.getContext("2d");
+
+    var grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, "#f8fafc");
+    grad.addColorStop(1, "#e2e8f0");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = "#0f766e";
+    ctx.fillRect(0, 0, W, 14);
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, W - 4, H - 4);
+
+    function drawRest(hasPhoto) {
+      var startX = hasPhoto ? 145 : 36;
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText(title.slice(0, 26), startX, 68);
+
+      ctx.fillStyle = "#0f766e";
+      ctx.beginPath();
+      ctx.roundRect(startX, 82, 210, 30, 15);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText(badge, startX + 16, 102);
+
+      drawLogoOnCanvas(ctx, W - 76, 36, 40);
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(36, 134);
+      ctx.lineTo(W - 36, 134);
+      ctx.stroke();
+
+      var y = 172;
+      validRows.forEach(function(r) {
+        var cleanLbl = r.label.replace(/\s*\(optional\)/i, "");
+        ctx.fillStyle = "#475569";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(cleanLbl.toUpperCase(), 36, y);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "600 20px sans-serif";
+        ctx.fillText(String(r.value).slice(0, 52), 36, y + 25);
+        y += 58;
+      });
+
+      if (activeSocials.length) {
+        drawSocialIconsRowOnCanvas(ctx, 36, y - 6, activeSocials);
+      }
+
+      drawLogoOnCanvas(ctx, 36, H - 42, 24);
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText("ChatWithDiary — Verified Personal Card", 68, H - 25);
+
+      canvas.toBlob(function(blob) { resolve(blob); }, "image/png");
+    }
+
+    if (photoDataUrl) {
+      var img = new Image();
+      img.onload = function() {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(82, 74, 44, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(img, 38, 30, 88, 88);
+        ctx.restore();
+        ctx.strokeStyle = "#0f766e";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(82, 74, 44, 0, Math.PI * 2);
+        ctx.stroke();
+        drawRest(true);
+      };
+      img.onerror = function() { drawRest(false); };
+      img.src = photoDataUrl;
+    } else {
+      drawRest(false);
+    }
+  });
+}
+
+function getBioCardPngData() {
+  var b = state.bio;
+  var sl = getBioSocialLinks();
+  var activeSocials = [];
+  if (sl.youtube) activeSocials.push("youtube");
+  if (sl.instagram) activeSocials.push("instagram");
+  if (sl.facebook) activeSocials.push("facebook");
+  if (sl.twitter) activeSocials.push("twitter");
+
+  var rows = [
+    { label: "User Profile", value: b.userProfile },
+    { label: "Contact Number", value: b.contactNumber },
+    { label: "Email", value: b.email },
+    { label: "Education", value: b.education },
+    { label: "Address", value: b.address }
+  ];
+  return renderCardToPngBlob(getActiveUserName(), "ChatWithDiary ID", rows, b.photo, activeSocials);
+}
+
+async function downloadBioPng() {
+  var blob = await getBioCardPngData();
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "MyBio-DigitalCard.png";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("Digital ID Card PNG download ho gaya!");
+}
+
+async function shareBioCard() {
+  var text = formatBioPlainText();
+  var blob = await getBioCardPngData();
+  var file = new File([blob], "MyBio-DigitalCard.png", { type: "image/png" });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ title: "MyBio Digital ID Card", text: text, files: [file] });
+      return;
+    } catch (e) {}
+  }
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "MyBio Digital ID Card", text: text });
+      return;
+    } catch (e) {}
+  }
+  copyBioText();
+}
+
+function openDigitalCard(type, id) {
+  var item = (state.vault[type] || []).find(function(x) { return x.id === id; });
+  if (!item) return;
+  var schema = vaultSchemas[type];
+  var mainTitle = item.accountName || item.bankName || item.platform || item.appName || item.authName || schema.title;
+  var rows = schema.fields.map(function(pair) {
+    return { label: pair[1].replace(/\s*\(optional\)/i, ""), value: item[pair[0]] || "" };
+  }).filter(function(r) { return r.value; });
+
+  $("cardModalTitle").textContent = schema.title + " Card";
+  $("cardModalBody").innerHTML =
+    '<div class="digital-card-preview">' +
+      '<div class="dc-header">' +
+        '<strong>' + esc(mainTitle) + '</strong>' +
+        '<span class="dc-badge">' + esc(schema.title) + '</span>' +
+      '</div>' +
+      rows.map(function(r) {
+        return (
+          '<div class="dc-field">' +
+            '<span>' + esc(r.label) + '</span>' +
+            '<div>' + esc(r.value) + '</div>' +
+          '</div>'
+        );
+      }).join("") +
+    '</div>';
+
+  $("cardCopyBtn").onclick = function() { copyTextToClipboard(formatVaultItemText(type, item)); };
+  $("cardPngBtn").onclick = async function() {
+    var blob = await renderCardToPngBlob(mainTitle, schema.title, rows, "", []);
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = type + "-digital-card.png";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("Card PNG download ho gaya!");
+  };
+  $("cardShareBtn").onclick = async function() {
+    var text = formatVaultItemText(type, item);
+    var blob = await renderCardToPngBlob(mainTitle, schema.title, rows, "", []);
+    var file = new File([blob], type + "-card.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ title: schema.title, text: text, files: [file] });
+        return;
+      } catch (e) {}
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: schema.title, text: text });
+        return;
+      } catch (e) {}
+    }
+    copyTextToClipboard(text);
+  };
+
+  $("cardModal").classList.remove("hidden");
+}
+
+/* ================= BACKUP, PRIVACY POLICY & DELETE ACCOUNT ================= */
+function openBackupModal() {
+  toggleDrawer(false);
+  $("backupModal").classList.remove("hidden");
+}
+
+function openPrivacyModal() {
+  toggleDrawer(false);
+  $("privacyModal").classList.remove("hidden");
+}
+
+function deleteEntireAccount() {
+  var ok = confirm("Kya aap waqai apna account aur saara saved data (MyBio, Bank, Social, Passwords, aur Chat memories) permanently delete karna chahte hain?");
+  if (!ok) return;
+
+  localStorage.removeItem(LS_KEY);
+  state = getDefaultState();
+  chatEntries = [];
+
+  if (db) {
+    try {
+      var tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).clear();
+    } catch (e) {}
+  }
+
+  closeModal("privacyModal");
+  renderChat();
+  renderVault();
+  showToast("Account aur saara data delete ho gaya!");
+  openFirstTimeSetup();
+}
+
+function exportAllBackup() {
+  var payload = {
+    app: "ChatWithDiary",
+    exportedAt: new Date().toISOString(),
+    state: state,
+    chatEntries: chatEntries
+  };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ChatWithDiary-Backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("Full backup download ho gaya!");
+}
+
+function importAllBackup(input) {
+  var f = input.files && input.files[0];
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function() {
+    try {
+      var data = JSON.parse(String(r.result || "{}"));
+      if (data.state) {
+        state = Object.assign(getDefaultState(), data.state);
+        saveState();
+      }
+      if (Array.isArray(data.chatEntries)) {
+        if (db) {
+          var tx = db.transaction(STORE_NAME, "readwrite");
+          var store = tx.objectStore(STORE_NAME);
+          store.clear();
+          data.chatEntries.forEach(function(item) { store.put(item); });
+        }
+        chatEntries = data.chatEntries;
+      }
+      $("greetingNameDisplay").textContent = getActiveUserName();
+      renderVault();
+      renderChat();
+      closeModal("backupModal");
+      showToast("Backup restore ho gaya!");
+    } catch (err) {
+      showToast("Invalid backup file!");
+    }
+  };
+  r.readAsText(f);
+  input.value = "";
+}
+
+/* ================= BOOT ================= */
+(async function boot() {
+  $("greetingNameDisplay").textContent = getActiveUserName();
+  checkInitialLock();
+  renderVault();
+  await initDB();
+})();
+</script>
+</body>
+</html>
