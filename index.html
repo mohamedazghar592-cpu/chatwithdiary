@@ -1087,11 +1087,11 @@ if (!state.khata.myContacts) state.khata.myContacts = [];
 function saveState() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify(state));
+    try { pushLiveKhataToCloud(); } catch (e) {}
   } catch (e) {
     showToast("Storage full! Backup download karein.");
   }
 }
-
 function getActiveUserName() {
   return (state.bio.userName || state.userName || "User").trim();
 }
@@ -1099,6 +1099,147 @@ function getActiveUserName() {
 function formatINR(num) {
   var n = Number(num) || 0;
   return "₹" + n.toLocaleString("en-IN");
+}
+var FB_CONFIG = {
+  apiKey: "AIzaSyC6-ek7Y9ZHkIsk8DU_hKUG8pZ035qHsWo",
+  authDomain: "chatwithdiary-dd3d9.firebaseapp.com",
+  projectId: "chatwithdiary-dd3d9",
+  storageBucket: "chatwithdiary-dd3d9.firebasestorage.app",
+  messagingSenderId: "499323113638",
+  appId: "1:499323113638:web:c0da09c49c4b82fc076467",
+  measurementId: "G-8K41GK1FZ9"
+};
+
+var db = null;
+var cloudSharedRecords = [];
+
+function normalizePhone(p) {
+  return String(p || "").replace(/\D/g, "").slice(-10);
+}
+function getMatchedContactName(phoneVal, fallbackName) {
+  var target = normalizePhone(phoneVal);
+  var list = (state && state.khata && state.khata.myContacts) || [];
+  for (var i = 0; i < list.length; i++) {
+    if (normalizePhone(list[i].phone) === target && list[i].name) {
+      return list[i].name;
+    }
+  }
+  return fallbackName || "";
+}
+
+function initFirebaseSync() {
+  try {
+    if (!window.firebase || !FB_CONFIG.apiKey) return;
+    if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+    db = firebase.firestore();
+    firebase.auth().signInAnonymously().then(function() {
+      pushLiveKhataToCloud();
+      watchIncomingLiveKhata();
+    }).catch(function(err) {
+      console.warn("Firebase auth issue:", err);
+    });
+  } catch (e) {
+    console.warn("Firebase init issue:", e);
+  }
+}
+
+function pushLiveKhataToCloud() {
+  if (!db || !state || !state.khata) return;
+  var k = state.khata;
+  var senderOrg = k.orgName || (state.bio && state.bio.name) || "Khata Account";
+  var senderPhone = normalizePhone((state.bio && state.bio.phone) || "");
+  var batch = db.batch();
+
+  (k.students || []).forEach(function(s) {
+    var ph = normalizePhone(s.phone);
+    if (!ph) return;
+    var ref = db.collection("live_khata_shares").doc("stu_" + s.id);
+    if (s.liveSync) {
+      batch.set(ref, {
+        docId: "stu_" + s.id,
+        kind: "student",
+        targetPhone: ph,
+        senderPhone: senderPhone,
+        orgName: s.orgName || senderOrg,
+        personName: s.name || "",
+        group: s.group || "",
+        parentName: s.parentName || "",
+        entries: s.entries || [],
+        updatedAt: Date.now()
+      }, { merge: true });
+    } else {
+      batch.delete(ref);
+    }
+  });
+
+  (k.customers || []).forEach(function(c) {
+    var ph = normalizePhone(c.phone);
+    if (!ph) return;
+    var ref = db.collection("live_khata_shares").doc("cus_" + c.id);
+    if (c.liveSync) {
+      batch.set(ref, {
+        docId: "cus_" + c.id,
+        kind: "customer",
+        targetPhone: ph,
+        senderPhone: senderPhone,
+        orgName: c.orgName || senderOrg,
+        personName: c.name || "",
+        entries: c.entries || [],
+        updatedAt: Date.now()
+      }, { merge: true });
+    } else {
+      batch.delete(ref);
+    }
+  });
+
+  (k.workers || []).forEach(function(w) {
+    var ph = normalizePhone(w.phone);
+    if (!ph) return;
+    var ref = db.collection("live_khata_shares").doc("wrk_" + w.id);
+    if (w.liveSync) {
+      batch.set(ref, {
+        docId: "wrk_" + w.id,
+        kind: "worker",
+        targetPhone: ph,
+        senderPhone: senderPhone,
+        orgName: w.orgName || senderOrg,
+        personName: w.name || "",
+        group: w.group || "",
+        entries: w.entries || [],
+        updatedAt: Date.now()
+      }, { merge: true });
+    } else {
+      batch.delete(ref);
+    }
+  });
+
+  batch.commit().catch(function(err) {
+    console.warn("Cloud push failed:", err);
+  });
+}
+function watchIncomingLiveKhata() {
+  if (!db) return;
+  db.collection("live_khata_shares").onSnapshot(function(snap) {
+    var myPhones = [];
+    var bioPhone = normalizePhone(state.bio && state.bio.phone);
+    if (bioPhone) myPhones.push(bioPhone);
+    ((state.khata && state.khata.myContacts) || []).forEach(function(mc) {
+      var cp = normalizePhone(mc.phone);
+      if (cp && myPhones.indexOf(cp) === -1) myPhones.push(cp);
+    });
+
+    var matched = [];
+    snap.forEach(function(doc) {
+      var data = doc.data();
+      if (data && myPhones.indexOf(normalizePhone(data.targetPhone)) !== -1) {
+        matched.push(data);
+      }
+    });
+    cloudSharedRecords = matched;
+    if (activeHomeView === "my_khata") renderHome();
+  }, function(err) {
+    console.warn("Cloud watch failed:", err);
+  });
 }
 
 function formatDateNice(isoDate) {
@@ -1907,7 +2048,24 @@ function renderHome() {
     var sharedBanks = (k.banks || []).filter(function(b) { return b.liveSync; });
     var sharedWorks = (k.workers || []).filter(function(w) { return w.liveSync; });
     var isEmpty = !myContacts.length && !sharedSchools.length && !sharedShops.length && !sharedBanks.length && !sharedWorks.length;
-
+var liveCloudItems = cloudSharedRecords || [];
+    if (liveCloudItems.length) isEmpty = false;
+    var cloudHtml = liveCloudItems.map(function(item) {
+      var contactMatchedName = getMatchedContactName(item.targetPhone, "");
+      var titleText = contactMatchedName || item.orgName || item.personName || "";
+      var subText = (item.personName || "") + (item.group ? (" • " + item.group) : "");
+      var entriesArr = Array.isArray(item.entries) ? item.entries : [];
+      var totalAmt = entriesArr.reduce(function(sum, e) {
+        return sum + (Number(e.amount) || 0);
+      }, 0);
+      return '<div class="smart-card" style="margin-top:10px;">' +
+        '<div class="smart-card-body">' +
+          '<strong>' + esc(titleText) + '</strong>' +
+          (subText ? '<div><span>' + esc(subText) + '</span></div>' : '') +
+          '<div style="margin-top:6px;"><strong>Total: ' + formatINR(totalAmt) + '</strong></div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
     area.innerHTML =
       '<div class="subview-bar">' +
         '<button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button>' +
@@ -2834,6 +2992,18 @@ function importAllBackup(input) {
   checkInitialLock();
   renderHome();
 })();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() {
+      try { initFirebaseSync(); } catch (e) {}
+    });
+  } else {
+    try { initFirebaseSync(); } catch (e) {}
+  }
 </script>
 </body>
 </html>
