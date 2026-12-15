@@ -1026,99 +1026,21 @@ var LS_KEY = "chatwithdiary_v2_state";
 
 function getDefaultKhata() {
   return {
-    orgName: "Tipu School",
+    orgName: "",
     groups: {
-      worker: ["Mistry Team", "Daily Staff", "Electrician"],
-      customer: ["Regular Customers", "Wholesale", "VIP Accounts"],
-      school: ["Class 2 - Section A", "Class 3 - Section B", "10th Tuition Batch"],
-      bank: ["Vehicle EMI", "Personal Loan", "Gold Loan"]
+      worker: ["Mistry Team", "Daily Staff"],
+      customer: ["Regular Customers", "Wholesale"],
+      school: ["Class 1", "Class 2", "Class 3"],
+      bank: ["Vehicle EMI", "Personal Loan"]
     },
     customKhatas: [],
-    workers: [
-      {
-        id: "w_ramesh",
-        orgName: "Bismillah Constructions",
-        name: "Ramesh",
-        phone: "9876543210",
-        group: "Mistry Team",
-        liveSync: true,
-        p2Toggle: true,
-        entries: [
-          { id: "we_1", date: "2026-12-02", amount: 2000, note: "2 Tarik Payment", verified: true },
-          { id: "we_2", date: "2026-12-06", amount: 600, note: "6 Tarik Payment", verified: true },
-          { id: "we_3", date: "2026-12-08", amount: 790, note: "8 Tarik Payment", verified: false }
-        ]
-      }
-    ],
-    customers: [
-      {
-        id: "c_sultan",
-        orgName: "Bismillah Kirana Store",
-        name: "Sultan",
-        phone: "9123456780",
-        group: "Regular Customers",
-        liveSync: true,
-        p2Toggle: true,
-        entries: [
-          { id: "ce_1", type: "bill", date: "2026-12-04", item: "Oil, Sugar", bill: 5890, paid: 4000, verified: true },
-          { id: "ce_2", type: "bill", date: "2026-12-10", item: "Kirana Items", bill: 6090, paid: 6000, verified: false }
-        ]
-      }
-    ],
-    students: [
-      {
-        id: "s_ayaan",
-        orgName: "Tipu School",
-        studentName: "Ayaan Khan",
-        parentName: "Farhan Khan",
-        phone: "9845011223",
-        group: "Class 2 - Section A",
-        totalFee: 15000,
-        liveSync: true,
-        p2Toggle: true,
-        entries: [
-          { id: "se_1", date: "2026-06-10", amount: 5000, note: "1st Installment (Admission)", verified: true },
-          { id: "se_2", date: "2026-09-15", amount: 4000, note: "2nd Installment (Term 1)", verified: false }
-        ]
-      },
-      {
-        id: "s_zoya",
-        orgName: "Tipu School",
-        studentName: "Zoya Fatima",
-        parentName: "Imran Ahmed",
-        phone: "9845099887",
-        group: "Class 3 - Section B",
-        totalFee: 16000,
-        liveSync: true,
-        p2Toggle: true,
-        entries: [
-          { id: "se_3", date: "2026-06-12", amount: 8000, note: "Half Yearly Fee Paid", verified: true }
-        ]
-      }
-    ],
-    banks: [
-      {
-        id: "b_bike",
-        orgName: "National Finance Bank",
-        accountHolder: "Mohamed Azghar",
-        loanTitle: "Two-Wheeler EMI",
-        phone: "9019855690",
-        group: "Vehicle EMI",
-        totalLoan: 60000,
-        emiAmount: 5000,
-        nextDueDate: "2027-01-05",
-        liveSync: true,
-        p2Toggle: true,
-        entries: [
-          { id: "be_1", date: "2026-11-05", amount: 5000, note: "EMI #1 Paid", verified: true },
-          { id: "be_2", date: "2026-12-05", amount: 5000, note: "EMI #2 Paid", verified: true }
-        ]
-      }
-    ],
+    workers: [],
+    customers: [],
+    students: [],
+    banks: [],
     customEntries: []
   };
 }
-
 function getDefaultState() {
   return {
     onboarded: false,
