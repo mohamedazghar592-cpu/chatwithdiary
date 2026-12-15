@@ -1037,8 +1037,9 @@ function getDefaultKhata() {
     workers: [],
     customers: [],
     students: [],
-    banks: [],
-    customEntries: []
+   banks: [],
+    customEntries: [],
+    myContacts: []
   };
 }
 function getDefaultState() {
@@ -1078,6 +1079,7 @@ try {
       state.vault = Object.assign({ bank: [], pass: [] }, saved.vault || {});
       state.khata = Object.assign(getDefaultKhata(), saved.khata || {});
       if (!state.khata.groups) state.khata.groups = getDefaultKhata().groups;
+if (!state.khata.myContacts) state.khata.myContacts = [];
     }
   }
 } catch (e) {}
@@ -1897,15 +1899,47 @@ function renderHome() {
     return;
   }
 
-  // 5. MY KHATA (CONNECTED SCHOOLS, SHOPS, CONTRACTORS & BANKS)
+ // 5. MY KHATA (ADD CONTACT + CONNECTED SCHOOLS, SHOPS, CONTRACTORS & BANKS)
   if (activeHomeView === "my_khata") {
+    var myContacts = k.myContacts || [];
     var sharedSchools = (k.students || []).filter(function(s) { return s.liveSync; });
     var sharedShops = (k.customers || []).filter(function(c) { return c.liveSync; });
     var sharedBanks = (k.banks || []).filter(function(b) { return b.liveSync; });
     var sharedWorks = (k.workers || []).filter(function(w) { return w.liveSync; });
+    var isEmpty = !myContacts.length && !sharedSchools.length && !sharedShops.length && !sharedBanks.length && !sharedWorks.length;
 
     area.innerHTML =
-      '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button><span class="subview-title">📲 My Khata</span></div>' +
+      '<div class="subview-bar">' +
+        '<button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button>' +
+        '<span class="subview-title">📲 My Khata</span>' +
+        '<button type="button" class="cat-add-btn" onclick="openAddMyContactForm()">+ Add Contact</button>' +
+      '</div>' +
+
+      (isEmpty ? (
+        '<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:28px 14px;background:var(--card);border-radius:14px;border:1px dashed var(--line);">' +
+          'Abhi My Khata khali hai.<br>Upar <b>+ Add Contact</b> dabakar phone contacts se ya khud Name & Number likh kar save karein.' +
+        '</div>'
+      ) : '') +
+
+      myContacts.map(function(mc) {
+        var tot = (mc.entries || []).reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+        return (
+          '<div class="clean-vault-card">' +
+            '<div class="cvc-top" onclick="openHomeSection(\'mk_contact_detail\',\'' + mc.id + '\')" style="cursor:pointer;">' +
+              '<strong>👤 ' + esc(mc.name) + '</strong>' +
+              '<span class="cvc-badge" style="color:#38bdf8;">' + formatINR(tot) + '</span>' +
+            '</div>' +
+            '<div class="cvc-sub" onclick="openHomeSection(\'mk_contact_detail\',\'' + mc.id + '\')" style="cursor:pointer;">' +
+              '📞 ' + esc(mc.phone || 'No Number') + ' • ' + (mc.entries || []).length + ' entries' +
+            '</div>' +
+            '<div class="sync-row">' +
+              '<span class="sync-status ' + (mc.liveSync !== false ? 'on' : '') + '">' + (mc.liveSync !== false ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span>' +
+              '<label class="toggle-switch"><input type="checkbox" ' + (mc.liveSync !== false ? 'checked' : '') + ' onchange="toggleMyContactSync(\'' + mc.id + '\',this.checked)"><span class="slider"></span></label>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("") +
+
       sharedSchools.map(function(s) {
         var st = getStudentStats(s);
         var schoolTitle = s.orgName || k.orgName || "Tipu School";
@@ -1949,6 +1983,31 @@ function renderHome() {
             '<div class="cvc-top" onclick="openHomeSection(\'mk_worker\',\'' + w.id + '\')" style="cursor:pointer;"><strong>👷 ' + esc(workTitle) + '</strong><span class="cvc-badge" style="color:var(--worker);">' + formatINR(getWorkerTotal(w)) + '</span></div>' +
             '<div class="cvc-sub" onclick="openHomeSection(\'mk_worker\',\'' + w.id + '\')" style="cursor:pointer;">Worker Khata • Tap to view payments</div>' +
             '<div class="sync-row"><span class="sync-status ' + (w.p2Toggle !== false ? 'on' : '') + '">' + (w.p2Toggle !== false ? '🟢 Live Updates ON' : '⚪ Live Updates OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (w.p2Toggle !== false ? 'checked' : '') + ' onchange="toggleMyKhataReceive(\'workers\',\'' + w.id + '\',this.checked)"><span class="slider"></span></label></div>' +
+          '</div>'
+        );
+      }).join("");
+    return;
+  }
+
+  if (activeHomeView === "mk_contact_detail") {
+    var mc = (k.myContacts || []).find(function(x) { return x.id === selectedKhataId; });
+    if (!mc) { openHomeSection("my_khata"); return; }
+    var tot = (mc.entries || []).reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+    area.innerHTML =
+      '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="openHomeSection(\'my_khata\')">← My Khata</button><button type="button" class="mini-btn red" onclick="deleteMyContact(\'' + mc.id + '\')">🗑 Delete</button></div>' +
+      '<div class="clean-vault-card">' +
+        '<div class="cvc-top"><strong style="font-size:15px;">👤 ' + esc(mc.name) + '</strong><span class="cvc-badge" style="font-size:12px;color:#38bdf8;">Total: ' + formatINR(tot) + '</span></div>' +
+        '<div class="cvc-sub">📞 ' + esc(mc.phone || 'No Number') + '</div>' +
+        '<div class="cvc-actions">' +
+          '<button type="button" class="mini-btn green" onclick="openAddMyContactTxForm(\'' + mc.id + '\')">+ Add Hisaab</button>' +
+          '<button type="button" class="mini-btn" onclick="openEditMyContactForm(\'' + mc.id + '\')">✎ Edit Name & Number</button>' +
+        '</div>' +
+      '</div>' +
+      (mc.entries || []).slice().reverse().map(function(e) {
+        return (
+          '<div class="clean-vault-card">' +
+            '<div class="cvc-top"><strong>📅 ' + formatDateNice(e.date) + '</strong><button type="button" class="mini-btn red" onclick="deleteMyContactTx(\'' + mc.id + '\',\'' + e.id + '\')">✕</button></div>' +
+            '<div class="cvc-sub" style="display:flex;justify-content:space-between;align-items:center;"><span>' + esc(e.note) + '</span><strong style="color:#38bdf8;font-size:14px;">' + formatINR(e.amount) + '</strong></div>' +
           '</div>'
         );
       }).join("");
@@ -2264,6 +2323,63 @@ function openAddEmiForm(id) {
     '<div class="f-group"><label>Next Due Date</label><input type="date" name="nextDueDate" value="' + todayISO() + '"></div>';
   $("formModal").classList.remove("hidden");
 }
+function toggleMyContactSync(id, checked) {
+  var mc = (state.khata.myContacts || []).find(function(x) { return x.id === id; });
+  if (!mc) return;
+  mc.liveSync = checked;
+  saveState(); renderHome();
+  showToast(checked ? "Live Sync ON" : "Live Sync OFF");
+}
+
+function openAddMyContactForm() {
+  activeFormType = "khata_add_mycontact";
+  $("formModalTitle").textContent = "Add Contact to My Khata";
+  $("vaultFormSubmitBtn").textContent = "Save Contact";
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Mobile Number (Type Karein ya Contacts Se Chunein)</label>' +
+      '<div class="input-with-btn"><input type="tel" name="phone" id="mcPhone" placeholder="e.g. 9876543210">' +
+      '<button type="button" class="btn-sec" onclick="pickPhoneContact(\'mcName\',\'mcPhone\')">📒 Contacts</button></div>' +
+    '</div>' +
+    '<div class="f-group"><label>Save Name (Apni Marzi Ka Naam Likhein) *</label>' +
+      '<input type="text" name="name" id="mcName" required placeholder="e.g. Tipu School, Kirana Shop, Raju">' +
+    '</div>';
+  $("formModal").classList.remove("hidden");
+}
+
+function openEditMyContactForm(id) {
+  var mc = (state.khata.myContacts || []).find(function(x) { return x.id === id; });
+  if (!mc) return;
+  activeFormType = "khata_edit_mycontact"; editingRecordId = id;
+  $("formModalTitle").textContent = "Edit Name & Number";
+  $("vaultFormSubmitBtn").textContent = "Update";
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Name *</label><input type="text" name="name" required value="' + esc(mc.name) + '"></div>' +
+    '<div class="f-group"><label>Mobile Number</label><input type="tel" name="phone" value="' + esc(mc.phone || '') + '"></div>';
+  $("formModal").classList.remove("hidden");
+}
+
+function openAddMyContactTxForm(id) {
+  activeFormType = "khata_mycontact_tx"; editingRecordId = id;
+  $("formModalTitle").textContent = "Add Hisaab Entry";
+  $("vaultFormSubmitBtn").textContent = "Save";
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Date *</label><input type="date" name="date" value="' + todayISO() + '"></div>' +
+    '<div class="f-group"><label>Amount (₹) *</label><input type="number" name="amount" required placeholder="1000"></div>' +
+    '<div class="f-group"><label>Note / Details</label><input type="text" name="note" placeholder="e.g. Fees Paid / Bill"></div>';
+  $("formModal").classList.remove("hidden");
+}
+
+function deleteMyContact(id) {
+  if (!confirm("Delete this contact?")) return;
+  state.khata.myContacts = (state.khata.myContacts || []).filter(function(x) { return x.id !== id; });
+  saveState(); openHomeSection("my_khata"); showToast("Contact deleted!");
+}
+
+function deleteMyContactTx(mcId, txId) {
+  if (!confirm("Delete entry?")) return;
+  var mc = (state.khata.myContacts || []).find(function(x) { return x.id === mcId; });
+  if (mc) { mc.entries = (mc.entries || []).filter(function(e) { return e.id !== txId; }); saveState(); renderHome(); }
+}
 
 function openAddCustomAccForm(khataId) {
   activeFormType = "khata_custom_acc"; editingRecordId = khataId;
@@ -2445,6 +2561,27 @@ function saveVaultRecord(e) {
     var b = (k.banks || []).find(function(x) { return x.id === editingRecordId; });
     var amt = parseFloat(fd.get("amount"));
     if (b && amt > 0) { b.entries.push({ id: "be_" + Date.now(), date: String(fd.get("date") || todayISO()), amount: amt, note: "EMI Paid", verified: true }); b.nextDueDate = String(fd.get("nextDueDate") || b.nextDueDate); saveState(); closeModal("formModal"); renderHome(); }
+    return;
+  }
+if (activeFormType === "khata_add_mycontact") {
+    var mcName = String(fd.get("name") || "").trim();
+    if (!mcName) return;
+    if (!k.myContacts) k.myContacts = [];
+    var newMc = { id: "mc_" + Date.now(), name: mcName, phone: String(fd.get("phone") || "").trim(), liveSync: true, entries: [] };
+    k.myContacts.unshift(newMc);
+    saveState(); closeModal("formModal"); openHomeSection("mk_contact_detail", newMc.id); showToast("Contact saved!"); return;
+  }
+
+  if (activeFormType === "khata_edit_mycontact") {
+    var mcObj = (k.myContacts || []).find(function(x) { return x.id === editingRecordId; });
+    if (mcObj) { mcObj.name = String(fd.get("name") || mcObj.name).trim(); mcObj.phone = String(fd.get("phone") || "").trim(); saveState(); closeModal("formModal"); renderHome(); showToast("Updated!"); }
+    return;
+  }
+
+  if (activeFormType === "khata_mycontact_tx") {
+    var mcTarget = (k.myContacts || []).find(function(x) { return x.id === editingRecordId; });
+    var amt = parseFloat(fd.get("amount"));
+    if (mcTarget && amt > 0) { mcTarget.entries.push({ id: "mctx_" + Date.now(), date: String(fd.get("date") || todayISO()), amount: amt, note: String(fd.get("note") || "").trim() || "Record" }); saveState(); closeModal("formModal"); renderHome(); }
     return;
   }
 
