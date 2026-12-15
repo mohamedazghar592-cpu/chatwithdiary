@@ -147,10 +147,6 @@ button { cursor: pointer; border: none; background: none; }
 .group-chip { background: var(--bg); border: 1px solid var(--line); color: var(--ink); padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
 .group-chip.active { background: var(--accent); border-color: var(--accent); color: #052e16; font-weight: 800; }
 .group-chip.add-grp { border-style: dashed; color: var(--accent); }
-.group-bulk-bar { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; }
-
-.khata-toolbar { display: flex; gap: 7px; }
-.khata-search { flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; font-size: 12.5px; outline: none; }
 
 .clean-vault-card { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
 .cvc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -180,17 +176,8 @@ input:checked + .slider:before { transform: translateX(19px); }
 .progress-bar-fill { height: 100%; background: var(--school); border-radius: 6px; }
 
 .bio-id-card { background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%); color: #0f172a; border-radius: 15px; padding: 14px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28); border: 1px solid #cbd5e1; }
-.bio-top { display: flex; align-items: center; gap: 11px; padding-bottom: 10px; border-bottom: 1px solid #cbd5e1; }
-.bio-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px; flex-shrink: 0; border: 2px solid #0f766e; }
-.bio-head-text { min-width: 0; flex: 1; }
-.bio-head-text h4 { margin: 0; font-size: 15px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bio-head-text p { margin: 2px 0 5px; font-size: 11.5px; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bio-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; background: #0f766e; color: #fff; padding: 2px 8px; border-radius: 999px; }
-.bio-rows { margin-top: 10px; display: grid; gap: 6px; font-size: 11.5px; color: #1e293b; }
-.bio-row { display: flex; align-items: flex-start; gap: 7px; line-height: 1.4; word-break: break-word; }
-.bio-actions { margin-top: 11px; padding-top: 9px; border-top: 1px solid #cbd5e1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-.bio-actions button { background: #0f766e; color: #fff; font-size: 10.5px; font-weight: 700; padding: 7px 4px; border-radius: 8px; text-align: center; }
-.bio-actions button.sec { background: #1e293b; }
+.bio-id-card h4 { margin: 0 0 6px; font-size: 16px; color: #0f172a; }
+.bio-id-card p { margin: 3px 0; font-size: 12.5px; color: #334155; }
 
 .home-footer { padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--panel); flex-shrink: 0; }
 .home-footer button { padding: 8px 4px; border-radius: 9px; background: var(--card); border: 1px solid var(--line); font-size: 10.5px; font-weight: 600; color: var(--ink); text-align: center; }
@@ -207,7 +194,6 @@ input:checked + .slider:before { transform: translateX(19px); }
 .f-group { display: flex; flex-direction: column; gap: 4px; }
 .f-group label { font-size: 11px; font-weight: 700; color: var(--muted); }
 .f-group input, .f-group textarea, .f-group select { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; font-size: 13px; outline: none; width: 100%; }
-.input-with-btn { display: flex; gap: 6px; }
 .btn-primary { background: var(--accent); color: #052e16; font-weight: 700; padding: 9px 16px; border-radius: 9px; font-size: 12.5px; }
 .btn-danger { background: #dc2626; color: #fff; font-weight: 700; padding: 10px 14px; border-radius: 9px; font-size: 12.5px; }
 .btn-sec { background: var(--card-2); border: 1px solid var(--line); color: var(--ink); font-weight: 600; padding: 9px 13px; border-radius: 9px; font-size: 12.5px; }
@@ -487,6 +473,30 @@ function todayISO() {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
 }
 
+function phoneInputRowHtml(codeName, numName, fullPhoneVal) {
+  var raw = String(fullPhoneVal || "").trim();
+  var code = "+91";
+  var num = raw;
+  var match = raw.match(/^(\+\d{1,4})\s*(.*)$/);
+  if (match) {
+    code = match[1];
+    num = match[2];
+  }
+  return (
+    '<div class="phone-split">' +
+      '<input type="text" name="' + esc(codeName) + '" value="' + esc(code) + '" placeholder="+91">' +
+      '<input type="tel" name="' + esc(numName) + '" value="' + esc(num) + '" placeholder="Enter Phone Number">' +
+    '</div>'
+  );
+}
+
+function combinePhoneInput(fd, codeName, numName) {
+  var c = String(fd.get(codeName) || "+91").trim();
+  var n = String(fd.get(numName) || "").trim();
+  if (!n) return "";
+  return (c ? (c + " ") : "") + n;
+}
+
 var FB_CONFIG = {
   apiKey: "AIzaSyC6-ek7Y9ZHkIsk8DU_hKUG8pZ035qHsWo",
   authDomain: "chatwithdiary-dd3d9.firebaseapp.com",
@@ -517,15 +527,25 @@ function initFirebaseSync() {
   }
 }
 
+/* ================= WORKER ADVANCE, CUSTOMER BILL, SCHOOL & BANK STATS ================= */
 function getWorkerStats(w) {
-  var totalBill = 0, totalPaid = 0;
+  var totalAdvance = 0, totalWorkBill = 0;
   (w.entries || []).forEach(function(e) {
-    if (e.type === "bill") { totalBill += Number(e.bill) || 0; totalPaid += Number(e.paid) || 0; }
-    else { totalPaid += Number(e.paid != null ? e.paid : e.amount) || 0; }
+    if (e.type === "bill") {
+      totalWorkBill += Number(e.bill) || 0;
+      totalAdvance += Number(e.paid) || 0;
+    } else {
+      totalAdvance += Number(e.paid != null ? e.paid : e.amount) || 0;
+    }
   });
-  return { totalBill: totalBill, totalPaid: totalPaid, balance: totalBill - totalPaid };
+  return {
+    totalAdvance: totalAdvance,
+    totalWorkBill: totalWorkBill,
+    balance: totalWorkBill - totalAdvance
+  };
 }
-function getWorkerTotal(w) { return getWorkerStats(w).totalPaid; }
+function getWorkerTotal(w) { return getWorkerStats(w).totalAdvance; }
+
 function getCustomerStats(c) {
   var totalBill = 0, totalPaid = 0;
   (c.entries || []).forEach(function(e) {
@@ -534,6 +554,7 @@ function getCustomerStats(c) {
   });
   return { totalBill: totalBill, totalPaid: totalPaid, balance: totalBill - totalPaid };
 }
+
 function getStudentStats(s) {
   var baseFee = Number(s.totalFee) || 0, extraBills = 0, paid = 0;
   (s.entries || []).forEach(function(e) {
@@ -543,6 +564,7 @@ function getStudentStats(s) {
   var totalFee = baseFee + extraBills;
   return { totalFee: totalFee, paid: paid, balance: Math.max(0, totalFee - paid) };
 }
+
 function getBankStats(b) {
   var baseLoan = Number(b.totalLoan) || 0, extraBills = 0, paid = 0;
   (b.entries || []).forEach(function(e) {
@@ -552,6 +574,7 @@ function getBankStats(b) {
   var totalLoan = baseLoan + extraBills;
   return { totalLoan: totalLoan, paid: paid, balance: Math.max(0, totalLoan - paid) };
 }
+
 function getCustomAccStats(acc) {
   var totalBill = 0, totalPaid = 0;
   (acc.entries || []).forEach(function(e) {
@@ -593,7 +616,7 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_wrk_" + w.id);
     if (w.liveSync) {
       var wst = getWorkerStats(w);
-      batch.set(ref, { docId: senderPhone + "_wrk_" + w.id, kind: "worker", targetPhone: ph, senderPhone: senderPhone, orgName: w.orgName || senderOrg, personName: w.name || "", group: w.group || "", totalBill: wst.totalBill, totalPaid: wst.totalPaid, balance: wst.balance, entries: w.entries || [], updatedAt: Date.now() }, { merge: true });
+      batch.set(ref, { docId: senderPhone + "_wrk_" + w.id, kind: "worker", targetPhone: ph, senderPhone: senderPhone, orgName: w.orgName || senderOrg, personName: w.name || "", group: w.group || "", totalBill: wst.totalWorkBill, totalPaid: wst.totalAdvance, balance: wst.balance, entries: w.entries || [], updatedAt: Date.now() }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -911,7 +934,6 @@ function backToHomeCards() {
 }
 function selectGroupFilter(g) { selectedGroup = g; renderHome(); }
 function scrollGroupBar(d) { var el = $("groupStripEl"); if (el) el.scrollBy({ left: d * 160, behavior: "smooth" }); }
-function onKhataSearch(v) { khataSearchQuery = v; renderHome(); }
 
 function renderGroupStrip(category) {
   var groups = (state.khata.groups && state.khata.groups[category]) || [];
@@ -930,16 +952,24 @@ function renderGroupStrip(category) {
 
 function renderUnifiedEntriesHtml(entries, listName, personId, accentColor) {
   return (entries || []).slice().reverse().map(function(e) {
+    var isWorker = listName === "workers";
     var isBill = e.type === "bill" || (Number(e.bill) > 0);
-    var titleTxt = isBill ? esc(e.item || e.note || "Bill Added") : ("💵 " + esc(e.item || e.note || "Cash Received"));
     var cashAmt = Number(e.paid != null ? e.paid : e.amount) || 0;
     var billAmt = Number(e.bill) || 0;
+    var labelTxt = isWorker
+      ? (isBill
+          ? ("Advance / Bill — " + esc(e.item || e.note || "Work Entry"))
+          : ("Advance Given — " + esc(e.item || e.note || "Advance")))
+      : (isBill
+          ? esc(e.item || e.note || "Bill Added")
+          : ("💵 " + esc(e.item || e.note || "Cash Received")));
+
     return (
       '<div class="clean-vault-card">' +
-        '<div class="cvc-top"><strong>📅 ' + formatDateNice(e.date) + ' — ' + titleTxt + '</strong><button type="button" class="mini-btn red" onclick="deleteKhataSubEntry(\'' + listName + '\',\'' + personId + '\',\'' + e.id + '\')">✕</button></div>' +
+        '<div class="cvc-top"><strong>📅 ' + formatDateNice(e.date) + ' — ' + labelTxt + '</strong><button type="button" class="mini-btn red" onclick="deleteKhataSubEntry(\'' + listName + '\',\'' + personId + '\',\'' + e.id + '\')">✕</button></div>' +
         (isBill
-          ? '<div class="tx-metrics"><div><span>Bill</span><strong>' + formatINR(billAmt) + '</strong></div><div><span>Cash Paid</span><strong style="color:var(--accent);">' + formatINR(cashAmt) + '</strong></div><div><span>Balance</span><strong>' + formatINR(billAmt - cashAmt) + '</strong></div></div>'
-          : '<div class="cvc-sub" style="color:' + (accentColor || 'var(--accent)') + ';font-weight:700;">Cash Paid: - ' + formatINR(cashAmt) + '</div>'
+          ? '<div class="tx-metrics"><div><span>' + (isWorker ? 'Work / Bill' : 'Bill') + '</span><strong>' + formatINR(billAmt) + '</strong></div><div><span>' + (isWorker ? 'Advance' : 'Cash Paid') + '</span><strong style="color:var(--accent);">' + formatINR(cashAmt) + '</strong></div><div><span>Balance</span><strong>' + formatINR(billAmt - cashAmt) + '</strong></div></div>'
+          : '<div class="cvc-sub" style="color:' + (accentColor || 'var(--accent)') + ';font-weight:700;">' + (isWorker ? ('Advance Given: ' + formatINR(cashAmt)) : ('Cash Paid: - ' + formatINR(cashAmt))) + '</div>'
         ) +
       '</div>'
     );
@@ -989,9 +1019,9 @@ function renderHome() {
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button><span class="subview-title">📒 Smart Khata</span><button type="button" class="cat-add-btn" onclick="openOrgNameForm()">🏪 ' + esc(k.orgName || 'Set Name') + '</button></div>' +
       '<div class="cards-grid">' +
-        '<div class="khata-cat-card w" onclick="openHomeSection(\'sk_workers\')"><div><div style="font-size:20px;">👷</div><strong style="font-size:13.5px;display:block;margin-top:4px;">Worker Khata</strong><span style="font-size:11px;color:var(--muted);">' + (k.workers || []).length + ' Workers</span></div></div>' +
-        '<div class="khata-cat-card c" onclick="openHomeSection(\'sk_customers\')"><div><div style="font-size:20px;">🏪</div><strong style="font-size:13.5px;display:block;margin-top:4px;">Customer Khata</strong><span style="font-size:11px;color:var(--muted);">' + (k.customers || []).length + ' Parties</span></div></div>' +
-        '<div class="khata-cat-card s" onclick="openHomeSection(\'sk_schools\')"><div><div style="font-size:20px;">🎓</div><strong style="font-size:13.5px;display:block;margin-top:4px;">School Khata</strong><span style="font-size:11px;color:var(--muted);">' + (k.students || []).length + ' Students</span></div></div>' +
+        '<div class="khata-cat-card w" onclick="openHomeSection(\'sk_workers\')"><div><div style="font-size:20px;">👷</div><strong style="font-size:13.5px;display:block;margin-top:4px;">Worker Khata</strong><span style="font-size:11px;color:var(--muted);">' + (k.workers || []).length + ' Workers • Advance</span></div></div>' +
+        '<div class="khata-cat-card c" onclick="openHomeSection(\'sk_customers\')"><div><div style="font-size:20px;">🏪</div><strong style="font-size:13.5px;display:block;margin-top:4px;">Customer Khata</strong><span style="font-size:11px;color:var(--muted);">' + (k.customers || []).length + ' Parties • Bills</span></div></div>' +
+        '<div class="khata-cat-card s" onclick="openHomeSection(\'sk_schools\')"><div><div style="font-size:20px;">🎓</div><strong style="font-size:13.5px;display:block;margin-top:4px;">School Khata</strong><span style="font-size:11px;color:var(--muted);">' + (k.students || []).length + ' Students • Fees</span></div></div>' +
         '<div class="khata-cat-card b" onclick="openHomeSection(\'sk_banks\')"><div><div style="font-size:20px;">🏦</div><strong style="font-size:13.5px;display:block;margin-top:4px;">Bank Khata</strong><span style="font-size:11px;color:var(--muted);">' + (k.banks || []).length + ' Accounts</span></div></div>' +
         (k.customKhatas || []).map(function(ck) {
           var items = (k.customEntries || []).filter(function(x) { return x.khataId === ck.id; });
@@ -1009,7 +1039,7 @@ function renderHome() {
       renderGroupStrip("worker") +
       wlist.map(function(w) {
         var st = getWorkerStats(w);
-        return '<div class="clean-vault-card"><div class="cvc-top" onclick="openHomeSection(\'sk_worker_detail\',\'' + w.id + '\')" style="cursor:pointer;"><strong>' + esc(w.name) + '</strong><span class="cvc-badge">' + formatINR(st.balance) + '</span></div><div class="cvc-sub">📞 ' + esc(w.phone || '') + '</div><div class="sync-row"><span class="sync-status ' + (w.liveSync ? 'on' : '') + '">' + (w.liveSync ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (w.liveSync ? 'checked' : '') + ' onchange="toggleKhataSync(\'workers\',\'' + w.id + '\',this.checked)"><span class="slider"></span></label></div></div>';
+        return '<div class="clean-vault-card"><div class="cvc-top" onclick="openHomeSection(\'sk_worker_detail\',\'' + w.id + '\')" style="cursor:pointer;"><strong>' + esc(w.name) + '</strong><span class="cvc-badge">Advance: ' + formatINR(st.totalAdvance) + '</span></div><div class="cvc-sub">📞 ' + esc(w.phone || '') + ' • Work/Bill: ' + formatINR(st.totalWorkBill) + ' • Bal: ' + formatINR(st.balance) + '</div><div class="sync-row"><span class="sync-status ' + (w.liveSync ? 'on' : '') + '">' + (w.liveSync ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (w.liveSync ? 'checked' : '') + ' onchange="toggleKhataSync(\'workers\',\'' + w.id + '\',this.checked)"><span class="slider"></span></label></div></div>';
       }).join("");
     return;
   }
@@ -1021,7 +1051,7 @@ function renderHome() {
       renderGroupStrip("customer") +
       clist.map(function(c) {
         var st = getCustomerStats(c);
-        return '<div class="clean-vault-card"><div class="cvc-top" onclick="openHomeSection(\'sk_customer_detail\',\'' + c.id + '\')" style="cursor:pointer;"><strong>' + esc(c.name) + '</strong><span class="cvc-badge">' + formatINR(st.balance) + '</span></div><div class="cvc-sub">📞 ' + esc(c.phone || '') + '</div><div class="sync-row"><span class="sync-status ' + (c.liveSync ? 'on' : '') + '">' + (c.liveSync ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (c.liveSync ? 'checked' : '') + ' onchange="toggleKhataSync(\'customers\',\'' + c.id + '\',this.checked)"><span class="slider"></span></label></div></div>';
+        return '<div class="clean-vault-card"><div class="cvc-top" onclick="openHomeSection(\'sk_customer_detail\',\'' + c.id + '\')" style="cursor:pointer;"><strong>' + esc(c.name) + '</strong><span class="cvc-badge">Bal: ' + formatINR(st.balance) + '</span></div><div class="cvc-sub">📞 ' + esc(c.phone || '') + ' • Bill: ' + formatINR(st.totalBill) + ' | Paid: ' + formatINR(st.totalPaid) + '</div><div class="sync-row"><span class="sync-status ' + (c.liveSync ? 'on' : '') + '">' + (c.liveSync ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (c.liveSync ? 'checked' : '') + ' onchange="toggleKhataSync(\'customers\',\'' + c.id + '\',this.checked)"><span class="slider"></span></label></div></div>';
       }).join("");
     return;
   }
@@ -1033,7 +1063,7 @@ function renderHome() {
       renderGroupStrip("school") +
       slist.map(function(s) {
         var st = getStudentStats(s);
-        return '<div class="clean-vault-card"><div class="cvc-top" onclick="openHomeSection(\'sk_student_detail\',\'' + s.id + '\')" style="cursor:pointer;"><strong>' + esc(s.studentName) + '</strong><span class="cvc-badge">' + formatINR(st.balance) + '</span></div><div class="cvc-sub">' + esc(s.group) + ' • 📞 ' + esc(s.phone || '') + '</div><div class="sync-row"><span class="sync-status ' + (s.liveSync ? 'on' : '') + '">' + (s.liveSync ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (s.liveSync ? 'checked' : '') + ' onchange="toggleKhataSync(\'students\',\'' + s.id + '\',this.checked)"><span class="slider"></span></label></div></div>';
+        return '<div class="clean-vault-card"><div class="cvc-top" onclick="openHomeSection(\'sk_student_detail\',\'' + s.id + '\')" style="cursor:pointer;"><strong>' + esc(s.studentName) + '</strong><span class="cvc-badge">Due: ' + formatINR(st.balance) + '</span></div><div class="cvc-sub">' + esc(s.group) + ' • 📞 ' + esc(s.phone || '') + '</div><div class="sync-row"><span class="sync-status ' + (s.liveSync ? 'on' : '') + '">' + (s.liveSync ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (s.liveSync ? 'checked' : '') + ' onchange="toggleKhataSync(\'students\',\'' + s.id + '\',this.checked)"><span class="slider"></span></label></div></div>';
       }).join("");
     return;
   }
@@ -1045,7 +1075,7 @@ function renderHome() {
       renderGroupStrip("bank") +
       blist.map(function(b) {
         var st = getBankStats(b);
-        return '<div class="clean-vault-card"><div class="cvc-top" onclick="openHomeSection(\'sk_bank_detail\',\'' + b.id + '\')" style="cursor:pointer;"><strong>' + esc(b.accountHolder) + '</strong><span class="cvc-badge">' + formatINR(st.balance) + '</span></div><div class="cvc-sub">' + esc(b.loanTitle) + ' • 📞 ' + esc(b.phone || '') + '</div><div class="sync-row"><span class="sync-status ' + (b.liveSync ? 'on' : '') + '">' + (b.liveSync ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (b.liveSync ? 'checked' : '') + ' onchange="toggleKhataSync(\'banks\',\'' + b.id + '\',this.checked)"><span class="slider"></span></label></div></div>';
+        return '<div class="clean-vault-card"><div class="cvc-top" onclick="openHomeSection(\'sk_bank_detail\',\'' + b.id + '\')" style="cursor:pointer;"><strong>' + esc(b.accountHolder) + '</strong><span class="cvc-badge">Left: ' + formatINR(st.balance) + '</span></div><div class="cvc-sub">' + esc(b.loanTitle) + ' • 📞 ' + esc(b.phone || '') + '</div><div class="sync-row"><span class="sync-status ' + (b.liveSync ? 'on' : '') + '">' + (b.liveSync ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (b.liveSync ? 'checked' : '') + ' onchange="toggleKhataSync(\'banks\',\'' + b.id + '\',this.checked)"><span class="slider"></span></label></div></div>';
       }).join("");
     return;
   }
@@ -1058,7 +1088,7 @@ function renderHome() {
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Smart Khata</button><span class="subview-title">' + esc(ck.title) + '</span><button type="button" class="cat-add-btn" onclick="openAddCustomAccForm(\'' + ck.id + '\')">+ Add Party</button></div>' +
       items.map(function(item) {
         var st = getCustomAccStats(item);
-        return '<div class="clean-vault-card"><div class="cvc-top" onclick="openHomeSection(\'sk_custom_detail\',\'' + item.id + '\')" style="cursor:pointer;"><strong>' + esc(item.name) + '</strong><span class="cvc-badge">' + formatINR(st.balance) + '</span></div><div class="cvc-sub">📞 ' + esc(item.phone || '') + '</div><div class="sync-row"><span class="sync-status ' + (item.liveSync !== false ? 'on' : '') + '">' + (item.liveSync !== false ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (item.liveSync !== false ? 'checked' : '') + ' onchange="toggleCustomAccSync(\'' + item.id + '\',this.checked)"><span class="slider"></span></label></div></div>';
+        return '<div class="clean-vault-card"><div class="cvc-top" onclick="openHomeSection(\'sk_custom_detail\',\'' + item.id + '\')" style="cursor:pointer;"><strong>' + esc(item.name) + '</strong><span class="cvc-badge">Bal: ' + formatINR(st.balance) + '</span></div><div class="cvc-sub">📞 ' + esc(item.phone || '') + '</div><div class="sync-row"><span class="sync-status ' + (item.liveSync !== false ? 'on' : '') + '">' + (item.liveSync !== false ? '🟢 Live Sync ON' : '⚪ Live Sync OFF') + '</span><label class="toggle-switch"><input type="checkbox" ' + (item.liveSync !== false ? 'checked' : '') + ' onchange="toggleCustomAccSync(\'' + item.id + '\',this.checked)"><span class="slider"></span></label></div></div>';
       }).join("");
     return;
   }
@@ -1068,7 +1098,14 @@ function renderHome() {
     var wst = getWorkerStats(w);
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Workers</button><button type="button" class="mini-btn red" onclick="deleteKhataPerson(\'workers\',\'' + w.id + '\',\'sk_workers\')">🗑 Delete</button></div>' +
-      '<div class="clean-vault-card"><div class="cvc-top"><strong>👷 ' + esc(w.name) + '</strong><span class="cvc-badge">Bal: ' + formatINR(wst.balance) + '</span></div><div class="cvc-sub">Bill: ' + formatINR(wst.totalBill) + ' | Paid: ' + formatINR(wst.totalPaid) + '</div><div class="cvc-actions"><button type="button" class="mini-btn green" onclick="openUniversalBillForm(\'workers\',\'' + w.id + '\')">+ New Bill</button><button type="button" class="mini-btn" onclick="openUniversalCashForm(\'workers\',\'' + w.id + '\')">💰 Receive Cash</button></div></div>' +
+      '<div class="clean-vault-card">' +
+        '<div class="cvc-top"><strong>👷 ' + esc(w.name) + '</strong><span class="cvc-badge">Advance: ' + formatINR(wst.totalAdvance) + '</span></div>' +
+        '<div class="cvc-sub">📞 ' + esc(w.phone || 'N/A') + ' • Advance Given: ' + formatINR(wst.totalAdvance) + ' | Work/Bill: ' + formatINR(wst.totalWorkBill) + ' | Balance: ' + formatINR(wst.balance) + '</div>' +
+        '<div class="cvc-actions">' +
+          '<button type="button" class="mini-btn green" onclick="openUniversalCashForm(\'workers\',\'' + w.id + '\')">+ Give Advance</button>' +
+          '<button type="button" class="mini-btn" onclick="openUniversalBillForm(\'workers\',\'' + w.id + '\')">+ New Work Bill</button>' +
+        '</div>' +
+      '</div>' +
       renderUnifiedEntriesHtml(w.entries, "workers", w.id, "var(--worker)");
     return;
   }
@@ -1078,7 +1115,14 @@ function renderHome() {
     var cst = getCustomerStats(c);
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Customers</button><button type="button" class="mini-btn red" onclick="deleteKhataPerson(\'customers\',\'' + c.id + '\',\'sk_customers\')">🗑 Delete</button></div>' +
-      '<div class="clean-vault-card"><div class="cvc-top"><strong>🏪 ' + esc(c.name) + '</strong><span class="cvc-badge">Bal: ' + formatINR(cst.balance) + '</span></div><div class="cvc-sub">Bill: ' + formatINR(cst.totalBill) + ' | Paid: ' + formatINR(cst.totalPaid) + '</div><div class="cvc-actions"><button type="button" class="mini-btn green" onclick="openUniversalBillForm(\'customers\',\'' + c.id + '\')">+ New Bill</button><button type="button" class="mini-btn" onclick="openUniversalCashForm(\'customers\',\'' + c.id + '\')">💰 Receive Cash</button></div></div>' +
+      '<div class="clean-vault-card">' +
+        '<div class="cvc-top"><strong>🏪 ' + esc(c.name) + '</strong><span class="cvc-badge">Bal: ' + formatINR(cst.balance) + '</span></div>' +
+        '<div class="cvc-sub">📞 ' + esc(c.phone || 'N/A') + ' • Total Bill: ' + formatINR(cst.totalBill) + ' | Cash Paid: ' + formatINR(cst.totalPaid) + '</div>' +
+        '<div class="cvc-actions">' +
+          '<button type="button" class="mini-btn green" onclick="openUniversalBillForm(\'customers\',\'' + c.id + '\')">+ New Bill</button>' +
+          '<button type="button" class="mini-btn" onclick="openUniversalCashForm(\'customers\',\'' + c.id + '\')">💰 Receive Cash</button>' +
+        '</div>' +
+      '</div>' +
       renderUnifiedEntriesHtml(c.entries, "customers", c.id, "var(--accent)");
     return;
   }
@@ -1123,7 +1167,13 @@ function renderHome() {
           return myPhoneNorm && cNorm && normalizePhone(item.targetPhone) === myPhoneNorm && normalizePhone(item.senderPhone) === cNorm;
         });
         var bal = incoming.reduce(function(sum, it) { return sum + (Number(it.balance) || 0); }, 0);
-        return '<div class="clean-vault-card" onclick="openHomeSection(\'mk_contact_detail\',\'' + mc.id + '\')" style="cursor:pointer;"><div class="cvc-top"><strong>👤 ' + esc(mc.name) + '</strong><span class="cvc-badge">' + formatINR(bal) + '</span></div><div class="cvc-sub">📞 ' + esc(mc.phone || '') + ' • Tap to view history</div></div>';
+        return (
+          '<div class="clean-vault-card" onclick="openHomeSection(\'mk_contact_detail\',\'' + mc.id + '\')" style="cursor:pointer;">' +
+            '<div class="cvc-top"><strong>👤 ' + esc(mc.name) + '</strong><span class="cvc-badge">' + formatINR(bal) + '</span></div>' +
+            '<div class="cvc-sub">📞 ' + esc(mc.phone || '') + ' • ' + (incoming.length ? (incoming.length + ' Khata Records') : 'No Shared Records') + '</div>' +
+            '<div class="cvc-actions"><button type="button" class="mini-btn green" onclick="event.stopPropagation();openHomeSection(\'mk_contact_detail\',\'' + mc.id + '\')">View Details →</button></div>' +
+          '</div>'
+        );
       }).join("") : '<div class="clean-vault-card"><div class="cvc-sub">Abhi koi contact add nahi hai. + Add Contact dabayein.</div></div>');
     return;
   }
@@ -1134,12 +1184,36 @@ function renderHome() {
     var incoming = (cloudSharedRecords || []).filter(function(item) {
       return myPhoneNorm && cNorm && normalizePhone(item.targetPhone) === myPhoneNorm && normalizePhone(item.senderPhone) === cNorm;
     });
+
+    var detailCardsHtml = incoming.length ? incoming.map(function(rec) {
+      var rowsHtml = (rec.entries || []).slice().reverse().map(function(e) {
+        var isBill = e.type === "bill" || Number(e.bill) > 0;
+        var cashAmt = Number(e.paid != null ? e.paid : e.amount) || 0;
+        var billAmt = Number(e.bill) || 0;
+        return (
+          '<div class="clean-vault-card" style="margin-top:6px;">' +
+            '<div class="cvc-top"><strong>📅 ' + formatDateNice(e.date) + ' — ' + esc(e.item || e.note || (isBill ? "Bill" : "Payment")) + '</strong></div>' +
+            (isBill
+              ? '<div class="tx-metrics"><div><span>Bill</span><strong>' + formatINR(billAmt) + '</strong></div><div><span>Paid / Adv</span><strong style="color:var(--accent);">' + formatINR(cashAmt) + '</strong></div><div><span>Balance</span><strong>' + formatINR(billAmt - cashAmt) + '</strong></div></div>'
+              : '<div class="cvc-sub" style="color:var(--accent);font-weight:700;">Amount: ' + formatINR(cashAmt) + '</div>'
+            ) +
+          '</div>'
+        );
+      }).join("");
+
+      return (
+        '<div class="clean-vault-card" style="border-color:rgba(56,189,248,0.45);">' +
+          '<div class="cvc-top"><strong>📒 ' + esc(rec.orgName || mc.name) + '</strong><span class="cvc-badge">Bal: ' + formatINR(rec.balance) + '</span></div>' +
+          '<div class="cvc-sub">' + (rec.personName ? ('Account: ' + esc(rec.personName) + ' • ') : '') + 'Bill: ' + formatINR(rec.totalBill) + ' | Paid/Adv: ' + formatINR(rec.totalPaid) + '</div>' +
+          rowsHtml +
+        '</div>'
+      );
+    }).join("") : '<div class="clean-vault-card"><div class="cvc-sub">Is contact (' + esc(mc.phone || '') + ') se abhi koi hisab history nahi aayi hai.</div></div>';
+
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← My Khata</button><button type="button" class="mini-btn red" onclick="deleteMyContact(\'' + mc.id + '\')">🗑 Delete</button></div>' +
       '<div class="clean-vault-card"><div class="cvc-top"><strong>👤 ' + esc(mc.name) + '</strong><span class="cvc-badge">📞 ' + esc(mc.phone || '') + '</span></div></div>' +
-      (incoming.length ? incoming.map(function(rec) {
-        return '<div class="clean-vault-card"><div class="cvc-top"><strong>📒 ' + esc(rec.orgName || mc.name) + '</strong><span class="cvc-badge">Bal: ' + formatINR(rec.balance) + '</span></div><div class="cvc-sub">Bill: ' + formatINR(rec.totalBill) + ' | Paid: ' + formatINR(rec.totalPaid) + '</div></div>';
-      }).join("") : '<div class="clean-vault-card"><div class="cvc-sub">Is number ke liye abhi koi hisab history nahi hai.</div></div>');
+      detailCardsHtml;
     return;
   }
 
@@ -1152,29 +1226,35 @@ function renderHome() {
   area.innerHTML =
     '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button><span class="subview-title">' + esc(t.toUpperCase()) + '</span><button type="button" class="cat-add-btn" onclick="openVaultForm(\'' + t + '\',null)">+ Add</button></div>' +
     list.map(function(it) {
-      return '<div class="clean-vault-card"><div class="cvc-top"><strong>' + esc(it.bankName || it.appName || "Item") + '</strong><button type="button" class="mini-btn red" onclick="deleteVaultItem(\'' + t + '\',\'' + it.id + '\')">Delete</button></div><div class="cvc-sub">' + esc(JSON.stringify(it)) + '</div></div>';
+      return '<div class="clean-vault-card"><div class="cvc-top"><strong>' + esc(it.bankName || it.appName || "Item") + '</strong><button type="button" class="mini-btn red" onclick="deleteVaultItem(\'' + t + '\',\'' + it.id + '\')">Delete</button></div><div class="cvc-sub">' + esc(it.accountNumber || '') + '</div></div>';
     }).join("");
 }
 
 function openUniversalBillForm(listName, id) {
   activeFormType = "khata_universal_bill"; activeTargetListName = listName; editingRecordId = id;
-  $("formModalTitle").textContent = "Add New Bill"; $("vaultFormSubmitBtn").textContent = "Save Bill";
+  var isWorker = listName === "workers";
+  $("formModalTitle").textContent = isWorker ? "Add Work Bill" : "Add New Bill";
+  $("vaultFormSubmitBtn").textContent = "Save Bill";
   $("vaultFormFields").innerHTML =
-    '<div class="f-group"><label>Date</label><input type="date" name="date" value="' + todayISO() + '"></div>' +
-    '<div class="f-group"><label>Bill / Fee Reason *</label><input name="item" required placeholder="e.g. Exam Fee, Books, Bill"></div>' +
-    '<div class="f-group"><label>Total Bill (₹) *</label><input type="number" name="bill" required placeholder="2500"></div>' +
-    '<div class="f-group"><label>Cash Paid Now (₹)</label><input type="number" name="paid" placeholder="0"></div>';
+    '<div class="f-group"><label>Date *</label><input type="date" name="date" value="' + todayISO() + '"></div>' +
+    '<div class="f-group"><label>' + (isWorker ? 'Work / Reason *' : 'Item / Bill Reason *') + '</label><input name="item" required placeholder="' + (isWorker ? 'e.g. Slab Work, Contract' : 'e.g. Item Kya Liye, Exam Fee') + '"></div>' +
+    '<div class="f-group"><label>' + (isWorker ? 'Work Amount / Bill (₹) *' : 'Total Bill (₹) *') + '</label><input type="number" name="bill" required placeholder="2500"></div>' +
+    '<div class="f-group"><label>' + (isWorker ? 'Advance Given Now (₹)' : 'Cash Paid Now (₹)') + '</label><input type="number" name="paid" placeholder="0"></div>';
   $("formModal").classList.remove("hidden");
 }
+
 function openUniversalCashForm(listName, id) {
   activeFormType = "khata_universal_cash"; activeTargetListName = listName; editingRecordId = id;
-  $("formModalTitle").textContent = "Receive Cash"; $("vaultFormSubmitBtn").textContent = "Save Cash";
+  var isWorker = listName === "workers";
+  $("formModalTitle").textContent = isWorker ? "Give Advance to Worker" : "Receive Cash";
+  $("vaultFormSubmitBtn").textContent = isWorker ? "Save Advance" : "Save Cash";
   $("vaultFormFields").innerHTML =
-    '<div class="f-group"><label>Date</label><input type="date" name="date" value="' + todayISO() + '"></div>' +
-    '<div class="f-group"><label>Cash Received (₹) *</label><input type="number" name="paid" required placeholder="1000"></div>' +
-    '<div class="f-group"><label>Note</label><input name="note" placeholder="Installment / Cash"></div>';
+    '<div class="f-group"><label>Date *</label><input type="date" name="date" value="' + todayISO() + '"></div>' +
+    '<div class="f-group"><label>' + (isWorker ? 'Advance Kitna Diya (₹) *' : 'Cash Received (₹) *') + '</label><input type="number" name="paid" required placeholder="1000"></div>' +
+    '<div class="f-group"><label>' + (isWorker ? 'Advance Reason / Note *' : 'Note') + '</label><input name="note" ' + (isWorker ? 'required' : '') + ' placeholder="' + (isWorker ? 'e.g. Kharcha, Material, Hafta' : 'Installment / Cash') + '"></div>';
   $("formModal").classList.remove("hidden");
 }
+
 function openOrgNameForm() {
   activeFormType = "khata_org_name";
   $("formModalTitle").textContent = "Set Khata / School / Shop Name"; $("vaultFormSubmitBtn").textContent = "Save";
@@ -1196,43 +1276,64 @@ function openAddNewKhataForm() {
 function openAddWorkerForm() {
   activeFormType = "khata_add_worker";
   $("formModalTitle").textContent = "Add Worker"; $("vaultFormSubmitBtn").textContent = "Save";
-  $("vaultFormFields").innerHTML = '<div class="f-group"><label>Group</label><select name="group">' + (state.khata.groups.worker || []).map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>';}).join("") + '</select></div><div class="f-group"><label>Name *</label><input name="name" required></div><div class="f-group"><label>Phone</label><input name="phone"></div>';
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Group</label><select name="group">' + (state.khata.groups.worker || []).map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>';}).join("") + '</select></div>' +
+    '<div class="f-group"><label>Name *</label><input name="name" required></div>' +
+    '<div class="f-group"><label>Phone</label>' + phoneInputRowHtml("wCode", "wPhone", "") + '</div>';
   $("formModal").classList.remove("hidden");
 }
 function openAddCustomerForm() {
   activeFormType = "khata_add_customer";
   $("formModalTitle").textContent = "Add Customer"; $("vaultFormSubmitBtn").textContent = "Save";
-  $("vaultFormFields").innerHTML = '<div class="f-group"><label>Group</label><select name="group">' + (state.khata.groups.customer || []).map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>';}).join("") + '</select></div><div class="f-group"><label>Name *</label><input name="name" required></div><div class="f-group"><label>Phone</label><input name="phone"></div>';
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Group</label><select name="group">' + (state.khata.groups.customer || []).map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>';}).join("") + '</select></div>' +
+    '<div class="f-group"><label>Name *</label><input name="name" required></div>' +
+    '<div class="f-group"><label>Phone</label>' + phoneInputRowHtml("cCode", "cPhone", "") + '</div>';
   $("formModal").classList.remove("hidden");
 }
 function openAddStudentForm() {
   activeFormType = "khata_add_student";
   $("formModalTitle").textContent = "Add Student"; $("vaultFormSubmitBtn").textContent = "Save";
-  $("vaultFormFields").innerHTML = '<div class="f-group"><label>Class</label><select name="group">' + (state.khata.groups.school || []).map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>';}).join("") + '</select></div><div class="f-group"><label>Student Name *</label><input name="studentName" required></div><div class="f-group"><label>Parent Phone</label><input name="phone"></div><div class="f-group"><label>Initial Fees (₹)</label><input type="number" name="totalFee" placeholder="0"></div>';
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Class</label><select name="group">' + (state.khata.groups.school || []).map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>';}).join("") + '</select></div>' +
+    '<div class="f-group"><label>Student Name *</label><input name="studentName" required></div>' +
+    '<div class="f-group"><label>Parent Phone</label>' + phoneInputRowHtml("sCode", "sPhone", "") + '</div>' +
+    '<div class="f-group"><label>Initial Fees (₹)</label><input type="number" name="totalFee" placeholder="0"></div>';
   $("formModal").classList.remove("hidden");
 }
 function openAddBankForm() {
   activeFormType = "khata_add_bank";
   $("formModalTitle").textContent = "Add Bank Account"; $("vaultFormSubmitBtn").textContent = "Save";
-  $("vaultFormFields").innerHTML = '<div class="f-group"><label>Holder Name *</label><input name="accountHolder" required></div><div class="f-group"><label>Phone</label><input name="phone"></div><div class="f-group"><label>Loan Title</label><input name="loanTitle"></div><div class="f-group"><label>Total Loan (₹)</label><input type="number" name="totalLoan" placeholder="0"></div>';
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Holder Name *</label><input name="accountHolder" required></div>' +
+    '<div class="f-group"><label>Phone</label>' + phoneInputRowHtml("bCode", "bPhone", "") + '</div>' +
+    '<div class="f-group"><label>Loan Title</label><input name="loanTitle"></div>' +
+    '<div class="f-group"><label>Total Loan (₹)</label><input type="number" name="totalLoan" placeholder="0"></div>';
   $("formModal").classList.remove("hidden");
 }
 function openAddMyContactForm() {
   activeFormType = "khata_add_mycontact";
   $("formModalTitle").textContent = "Add Contact"; $("vaultFormSubmitBtn").textContent = "Save";
-  $("vaultFormFields").innerHTML = '<div class="f-group"><label>Name *</label><input name="name" required></div><div class="f-group"><label>Phone Number *</label><input name="phone" required></div>';
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Name *</label><input name="name" required></div>' +
+    '<div class="f-group"><label>Phone Number *</label>' + phoneInputRowHtml("mcCode", "mcPhone", "") + '</div>';
   $("formModal").classList.remove("hidden");
 }
 function openAddCustomAccForm(khataId) {
   activeFormType = "khata_custom_acc"; editingRecordId = khataId;
   $("formModalTitle").textContent = "Add Party"; $("vaultFormSubmitBtn").textContent = "Save";
-  $("vaultFormFields").innerHTML = '<div class="f-group"><label>Name *</label><input name="name" required></div><div class="f-group"><label>Phone</label><input name="phone"></div>';
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Name *</label><input name="name" required></div>' +
+    '<div class="f-group"><label>Phone</label>' + phoneInputRowHtml("ceCode", "cePhone", "") + '</div>';
   $("formModal").classList.remove("hidden");
 }
 function openBioForm() {
   activeFormType = "bio";
   $("formModalTitle").textContent = "Edit Bio"; $("vaultFormSubmitBtn").textContent = "Save";
-  $("vaultFormFields").innerHTML = '<div class="f-group"><label>Name</label><input name="userName" value="' + esc(getActiveUserName()) + '"></div><div class="f-group"><label>Phone</label><input name="contactNumber" value="' + esc(state.bio.contactNumber || '') + '"></div><div class="f-group"><label>Email</label><input name="email" value="' + esc(state.bio.email || '') + '"></div>';
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Name</label><input name="userName" value="' + esc(getActiveUserName()) + '"></div>' +
+    '<div class="f-group"><label>Phone</label>' + phoneInputRowHtml("bioCode", "bioPhone", state.bio.contactNumber || "") + '</div>' +
+    '<div class="f-group"><label>Email</label><input name="email" value="' + esc(state.bio.email || "") + '"></div>';
   $("formModal").classList.remove("hidden");
 }
 function openVaultForm(type) {
@@ -1254,19 +1355,29 @@ function saveVaultRecord(e) {
   if (activeFormType === "khata_universal_cash") {
     var cobj = (k[activeTargetListName] || []).find(function(x){return x.id===editingRecordId;});
     var pAmt = parseFloat(fd.get("paid"));
-    if (cobj && pAmt > 0) { cobj.entries = cobj.entries || []; cobj.entries.push({ id: "uc_"+Date.now(), type:"payment", date: fd.get("date")||todayISO(), item: fd.get("note")||"Cash Received", bill: 0, paid: pAmt }); saveState(); closeModal("formModal"); renderHome(); }
+    if (cobj && pAmt > 0) { cobj.entries = cobj.entries || []; cobj.entries.push({ id: "uc_"+Date.now(), type:"payment", date: fd.get("date")||todayISO(), item: fd.get("note")||(activeTargetListName==="workers"?"Advance Given":"Cash Received"), bill: 0, paid: pAmt }); saveState(); closeModal("formModal"); renderHome(); }
     return;
   }
   if (activeFormType === "khata_org_name") { k.orgName = String(fd.get("orgName")||"").trim(); saveState(); closeModal("formModal"); renderHome(); return; }
   if (activeFormType === "khata_add_group") { k.groups[editingRecordId].push(String(fd.get("groupName")||"").trim()); saveState(); closeModal("formModal"); renderHome(); return; }
   if (activeFormType === "khata_new_custom") { k.customKhatas.push({ id:"ck_"+Date.now(), title:String(fd.get("title")||"").trim(), icon:fd.get("icon")||"📒" }); saveState(); closeModal("formModal"); renderHome(); return; }
-  if (activeFormType === "khata_add_worker") { k.workers.push({ id:"w_"+Date.now(), orgName:k.orgName||getActiveUserName(), name:String(fd.get("name")||"").trim(), phone:String(fd.get("phone")||"").trim(), group:fd.get("group")||"General", liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
-  if (activeFormType === "khata_add_customer") { k.customers.push({ id:"c_"+Date.now(), orgName:k.orgName||getActiveUserName(), name:String(fd.get("name")||"").trim(), phone:String(fd.get("phone")||"").trim(), group:fd.get("group")||"General", liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
-  if (activeFormType === "khata_add_student") { k.students.push({ id:"s_"+Date.now(), orgName:k.orgName||getActiveUserName(), studentName:String(fd.get("studentName")||"").trim(), phone:String(fd.get("phone")||"").trim(), group:fd.get("group")||"Class", totalFee:parseFloat(fd.get("totalFee"))||0, liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
-  if (activeFormType === "khata_add_bank") { k.banks.push({ id:"b_"+Date.now(), orgName:k.orgName||getActiveUserName(), accountHolder:String(fd.get("accountHolder")||"").trim(), phone:String(fd.get("phone")||"").trim(), loanTitle:String(fd.get("loanTitle")||"").trim(), totalLoan:parseFloat(fd.get("totalLoan"))||0, liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
-  if (activeFormType === "khata_add_mycontact") { k.myContacts.unshift({ id:"mc_"+Date.now(), name:String(fd.get("name")||"").trim(), phone:String(fd.get("phone")||"").trim(), entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
-  if (activeFormType === "khata_custom_acc") { k.customEntries.push({ id:"ce_"+Date.now(), khataId:editingRecordId, name:String(fd.get("name")||"").trim(), phone:String(fd.get("phone")||"").trim(), liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
-  if (activeFormType === "bio") { state.userName = String(fd.get("userName")||"").trim(); state.bio.userName = state.userName; state.bio.contactNumber = String(fd.get("contactNumber")||"").trim(); state.bio.email = String(fd.get("email")||"").trim(); saveState(); $("greetingNameDisplay").textContent = getActiveUserName(); closeModal("formModal"); renderHome(); return; }
+  if (activeFormType === "khata_add_worker") { k.workers.push({ id:"w_"+Date.now(), orgName:k.orgName||getActiveUserName(), name:String(fd.get("name")||"").trim(), phone:combinePhoneInput(fd,"wCode","wPhone"), group:fd.get("group")||"General", liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
+  if (activeFormType === "khata_add_customer") { k.customers.push({ id:"c_"+Date.now(), orgName:k.orgName||getActiveUserName(), name:String(fd.get("name")||"").trim(), phone:combinePhoneInput(fd,"cCode","cPhone"), group:fd.get("group")||"General", liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
+  if (activeFormType === "khata_add_student") { k.students.push({ id:"s_"+Date.now(), orgName:k.orgName||getActiveUserName(), studentName:String(fd.get("studentName")||"").trim(), phone:combinePhoneInput(fd,"sCode","sPhone"), group:fd.get("group")||"Class", totalFee:parseFloat(fd.get("totalFee"))||0, liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
+  if (activeFormType === "khata_add_bank") { k.banks.push({ id:"b_"+Date.now(), orgName:k.orgName||getActiveUserName(), accountHolder:String(fd.get("accountHolder")||"").trim(), phone:combinePhoneInput(fd,"bCode","bPhone"), loanTitle:String(fd.get("loanTitle")||"").trim(), totalLoan:parseFloat(fd.get("totalLoan"))||0, liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
+  if (activeFormType === "khata_add_mycontact") {
+    var mcPhone = combinePhoneInput(fd, "mcCode", "mcPhone");
+    if (!mcPhone) { showToast("Phone number likhein!"); return; }
+    k.myContacts.unshift({ id:"mc_"+Date.now(), name:String(fd.get("name")||"").trim(), phone:mcPhone, entries:[] });
+    saveState(); closeModal("formModal"); renderHome(); return;
+  }
+  if (activeFormType === "khata_custom_acc") { k.customEntries.push({ id:"ce_"+Date.now(), khataId:editingRecordId, name:String(fd.get("name")||"").trim(), phone:combinePhoneInput(fd,"ceCode","cePhone"), liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
+  if (activeFormType === "bio") {
+    state.userName = String(fd.get("userName")||"").trim(); state.bio.userName = state.userName;
+    state.bio.contactNumber = combinePhoneInput(fd,"bioCode","bioPhone");
+    state.bio.email = String(fd.get("email")||"").trim();
+    saveState(); $("greetingNameDisplay").textContent = getActiveUserName(); closeModal("formModal"); renderHome(); return;
+  }
   state.vault[activeFormType] = state.vault[activeFormType] || [];
   state.vault[activeFormType].unshift({ id:"v_"+Date.now(), bankName:String(fd.get("bankName")||"").trim(), accountNumber:String(fd.get("accountNumber")||"").trim() });
   saveState(); closeModal("formModal"); renderHome();
