@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.chatwithdiary.twa",
+        "sha256_cert_fingerprints": ["97:87:5C:8B:D8:5D:4B:AB:C5:0A:9B:ED:A8:DB:29:8C:5C:1C:AD:0A:C3:1E:38:2A:62:1E:C3:82:F2:DB:56:42"]
+      }
+    }]
