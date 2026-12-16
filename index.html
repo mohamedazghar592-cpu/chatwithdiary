@@ -151,13 +151,50 @@ button { cursor: pointer; border: none; background: none; }
 .clean-vault-card { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
 .cvc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .cvc-top strong { font-size: 13.5px; color: #fff; }
-.cvc-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
-.cvc-sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; word-break: break-word; }
+.cvc-badge { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.cvc-sub { font-size: 11.5px; color: var(--muted); line-height: 1.45; word-break: break-word; }
 .cvc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; padding-top: 7px; border-top: 1px solid var(--line); }
 .mini-btn { font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 7px; background: var(--card-2); color: var(--ink); border: 1px solid var(--line); }
 .mini-btn.green { background: var(--accent); color: #052e16; font-weight: 700; border-color: var(--accent); }
-.mini-btn.wa { background: #16a34a; color: #fff; font-weight: 700; border-color: #16a34a; }
+.mini-btn.share { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); font-weight: 700; }
 .mini-btn.red { color: #f87171; }
+
+.inside-entry-box {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.inside-entry-row {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+.inside-entry-row small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 2px; }
+.inside-entry-btns { display: flex; gap: 4px; flex-shrink: 0; }
+
+.master-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+.master-stat-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.master-stat-box span { display: block; font-size: 10.5px; color: var(--muted); }
+.master-stat-box strong { display: block; font-size: 14px; color: #fff; margin-top: 2px; }
 
 .sync-row { margin-top: 4px; padding-top: 7px; border-top: 1px dashed var(--line); display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
 .sync-status { font-weight: 600; color: var(--muted); }
@@ -168,12 +205,6 @@ button { cursor: pointer; border: none; background: none; }
 .slider:before { position: absolute; content: ""; height: 15px; width: 15px; left: 3px; bottom: 3px; background-color: #fff; transition: 0.2s; border-radius: 50%; }
 input:checked + .slider { background-color: var(--accent); }
 input:checked + .slider:before { transform: translateX(19px); }
-
-.tx-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 7px 8px; border-radius: 8px; font-size: 11.5px; }
-.tx-metrics div span { display: block; font-size: 10px; color: var(--muted); }
-.tx-metrics div strong { font-size: 12.5px; color: #fff; }
-.progress-bar-wrap { width: 100%; height: 6px; background: var(--bg); border-radius: 6px; overflow: hidden; margin-top: 5px; }
-.progress-bar-fill { height: 100%; background: var(--school); border-radius: 6px; }
 
 .bio-id-card { background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%); color: #0f172a; border-radius: 15px; padding: 14px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28); border: 1px solid #cbd5e1; }
 .bio-id-card h4 { margin: 0 0 6px; font-size: 16px; color: #0f172a; }
@@ -478,10 +509,7 @@ function phoneInputRowHtml(codeName, numName, fullPhoneVal) {
   var code = "+91";
   var num = raw;
   var match = raw.match(/^(\+\d{1,4})\s*(.*)$/);
-  if (match) {
-    code = match[1];
-    num = match[2];
-  }
+  if (match) { code = match[1]; num = match[2]; }
   return (
     '<div class="phone-split">' +
       '<input type="text" name="' + esc(codeName) + '" value="' + esc(code) + '" placeholder="+91">' +
@@ -489,12 +517,147 @@ function phoneInputRowHtml(codeName, numName, fullPhoneVal) {
     '</div>'
   );
 }
-
 function combinePhoneInput(fd, codeName, numName) {
   var c = String(fd.get(codeName) || "+91").trim();
   var n = String(fd.get(numName) || "").trim();
   if (!n) return "";
   return (c ? (c + " ") : "") + n;
+}
+
+/* ================= CLEAN SMART CARD COPY & SHARE ================= */
+var lastFormattedShareText = "";
+
+function buildSmartCardShareText(cfg) {
+  var lines = [
+    "📒 ChatWithDiary",
+    "━━━━━━━━━━━━━━━━━━━━"
+  ];
+  if (cfg.orgTitle) lines.push("🏢 " + cfg.orgTitle);
+  if (cfg.personTitle) {
+    lines.push("👤 " + cfg.personTitle + (cfg.phone ? (" (" + cfg.phone + ")") : ""));
+  }
+  lines.push("━━━━━━━━━━━━━━━━━━━━");
+  if (cfg.totalLabel) lines.push("💰 " + cfg.totalLabel + ": " + formatINR(cfg.totalVal));
+  if (cfg.paidLabel) lines.push("✅ " + cfg.paidLabel + ": " + formatINR(cfg.paidVal));
+  if (cfg.extraLabel && Number(cfg.extraVal) > 0) {
+    lines.push("➕ " + cfg.extraLabel + ": " + formatINR(cfg.extraVal));
+  }
+  if (cfg.installmentCount != null) {
+    lines.push("🔢 Installments Paid: " + cfg.installmentCount);
+  }
+  lines.push("⏳ " + (cfg.balLabel || "Balance") + ": " + formatINR(cfg.balVal));
+
+  var entries = Array.isArray(cfg.entries) ? cfg.entries : [];
+  if (entries.length) {
+    lines.push("━━━━━━━━━━━━━━━━━━━━");
+    lines.push("📋 Details:");
+    entries.forEach(function(e) {
+      var isBill = e.type === "bill" || Number(e.bill) > 0;
+      var cashAmt = Number(e.paid != null ? e.paid : e.amount) || 0;
+      var billAmt = Number(e.bill) || 0;
+      var desc = e.item || e.note || (isBill ? "Bill / Fee" : "Payment");
+      if (isBill) {
+        lines.push("• " + formatDateNice(e.date) + " — " + desc + " | Bill: " + formatINR(billAmt) + (cashAmt > 0 ? (" | Paid: " + formatINR(cashAmt)) : ""));
+      } else {
+        lines.push("• " + formatDateNice(e.date) + " — " + desc + ": " + formatINR(cashAmt));
+      }
+    });
+  }
+
+  lines.push("━━━━━━━━━━━━━━━━━━━━");
+  lines.push("— ChatWithDiary");
+  return lines.join("\n");
+}
+
+function buildVaultItemSmartCard(type, item) {
+  var lines = [
+    "📒 ChatWithDiary",
+    "━━━━━━━━━━━━━━━━━━━━"
+  ];
+  if (type === "bank") {
+    lines.push("🏦 Bank Details");
+    if (item.holderName) lines.push("👤 Holder: " + item.holderName);
+    if (item.bankName) lines.push("🏛 Bank: " + item.bankName);
+    if (item.accountNumber) lines.push("💳 A/C / IBAN: " + item.accountNumber);
+    if (item.ifsc) lines.push("🔢 IFSC Code: " + item.ifsc);
+    if (item.branchCode) lines.push("🏷 Branch Code: " + item.branchCode);
+    if (item.details) lines.push("📝 Details: " + item.details);
+  } else {
+    lines.push("🔑 Username & Password");
+    if (item.authUserName) lines.push("🛡️ Auth User Name: " + item.authUserName);
+    if (item.siteOrAppName) lines.push("🌐 Website / App Name: " + item.siteOrAppName);
+    if (item.username) lines.push("👤 Username: " + item.username);
+    if (item.password) lines.push("🔒 Password: " + item.password);
+    if (item.urlLink) lines.push("🔗 URL Link: " + item.urlLink);
+    if (item.details) lines.push("📝 Details: " + item.details);
+  }
+  lines.push("━━━━━━━━━━━━━━━━━━━━");
+  lines.push("— ChatWithDiary");
+  return lines.join("\n");
+}
+
+function copyTextDirect(txt) {
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function() {
+      showToast("Smart Card copied!");
+    }).catch(function() {
+      fallbackCopyText(txt);
+    });
+  } else {
+    fallbackCopyText(txt);
+  }
+}
+
+function fallbackCopyText(txt) {
+  var ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast("Smart Card copied!");
+  } catch (e) {
+    showToast("Copy failed");
+  }
+  document.body.removeChild(ta);
+}
+
+function shareTextDirect(txt, phone) {
+  if (!txt) return;
+  if (navigator.share) {
+    navigator.share({
+      title: "ChatWithDiary",
+      text: txt
+    }).catch(function() {});
+    return;
+  }
+  var cleanPhone = String(phone || "").replace(/\D/g, "");
+  var enc = encodeURIComponent(txt);
+  var url = cleanPhone.length >= 10
+    ? ("https://wa.me/" + (cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone) + "?text=" + enc)
+    : ("https://wa.me/?text=" + enc);
+  window.open(url, "_blank");
+}
+
+function copyLastSmartCard() {
+  copyTextDirect(lastFormattedShareText);
+}
+
+function shareLastSmartCard(phone) {
+  shareTextDirect(lastFormattedShareText, phone);
+}
+
+function copyVaultRecordCard(type, id) {
+  var it = (state.vault[type] || []).find(function(x) { return x.id === id; });
+  if (it) copyTextDirect(buildVaultItemSmartCard(type, it));
+}
+
+function shareVaultRecordCard(type, id) {
+  var it = (state.vault[type] || []).find(function(x) { return x.id === id; });
+  if (it) shareTextDirect(buildVaultItemSmartCard(type, it), "");
 }
 
 var FB_CONFIG = {
@@ -527,62 +690,131 @@ function initFirebaseSync() {
   }
 }
 
-/* ================= WORKER ADVANCE, CUSTOMER BILL, SCHOOL & BANK STATS ================= */
+/* ================= MASTER CALCULATION FOR ALL KHATAS ================= */
 function getWorkerStats(w) {
-  var totalAdvance = 0, totalWorkBill = 0;
+  var totalAdvance = 0, totalWorkBill = 0, advCount = 0, lastDate = "";
   (w.entries || []).forEach(function(e) {
+    if (e.date) lastDate = e.date;
     if (e.type === "bill") {
       totalWorkBill += Number(e.bill) || 0;
-      totalAdvance += Number(e.paid) || 0;
+      var p = Number(e.paid) || 0;
+      totalAdvance += p;
+      if (p > 0) advCount++;
     } else {
-      totalAdvance += Number(e.paid != null ? e.paid : e.amount) || 0;
+      var a = Number(e.paid != null ? e.paid : e.amount) || 0;
+      totalAdvance += a;
+      if (a > 0) advCount++;
     }
   });
   return {
     totalAdvance: totalAdvance,
     totalWorkBill: totalWorkBill,
-    balance: totalWorkBill - totalAdvance
+    balance: totalWorkBill - totalAdvance,
+    installmentCount: advCount,
+    lastDate: lastDate
   };
 }
-function getWorkerTotal(w) { return getWorkerStats(w).totalAdvance; }
 
 function getCustomerStats(c) {
-  var totalBill = 0, totalPaid = 0;
+  var totalBill = 0, totalPaid = 0, payCount = 0, lastDate = "";
   (c.entries || []).forEach(function(e) {
+    if (e.date) lastDate = e.date;
     totalBill += Number(e.bill) || 0;
-    totalPaid += Number(e.paid != null ? e.paid : (e.type === "payment" ? e.amount : 0)) || 0;
+    var p = Number(e.paid != null ? e.paid : (e.type === "payment" ? e.amount : 0)) || 0;
+    totalPaid += p;
+    if (p > 0) payCount++;
   });
-  return { totalBill: totalBill, totalPaid: totalPaid, balance: totalBill - totalPaid };
+  return {
+    totalBill: totalBill,
+    totalPaid: totalPaid,
+    balance: totalBill - totalPaid,
+    installmentCount: payCount,
+    lastDate: lastDate
+  };
 }
 
 function getStudentStats(s) {
-  var baseFee = Number(s.totalFee) || 0, extraBills = 0, paid = 0;
+  var baseFee = Number(s.totalFee) || 0, additionalFees = 0, paid = 0, payCount = 0, lastDate = "";
   (s.entries || []).forEach(function(e) {
-    if (e.type === "bill") { extraBills += Number(e.bill) || 0; paid += Number(e.paid) || 0; }
-    else { paid += Number(e.paid != null ? e.paid : e.amount) || 0; }
+    if (e.date) lastDate = e.date;
+    if (e.type === "bill") {
+      additionalFees += Number(e.bill) || 0;
+      var p = Number(e.paid) || 0;
+      paid += p;
+      if (p > 0) payCount++;
+    } else {
+      var a = Number(e.paid != null ? e.paid : e.amount) || 0;
+      paid += a;
+      if (a > 0) payCount++;
+    }
   });
-  var totalFee = baseFee + extraBills;
-  return { totalFee: totalFee, paid: paid, balance: Math.max(0, totalFee - paid) };
+  var totalFee = baseFee + additionalFees;
+  return {
+    baseFee: baseFee,
+    additionalFees: additionalFees,
+    totalFee: totalFee,
+    paid: paid,
+    balance: Math.max(0, totalFee - paid),
+    installmentCount: payCount,
+    lastDate: lastDate
+  };
 }
 
 function getBankStats(b) {
-  var baseLoan = Number(b.totalLoan) || 0, extraBills = 0, paid = 0;
+  var baseLoan = Number(b.totalLoan) || 0, extraBills = 0, paid = 0, payCount = 0, lastDate = "";
   (b.entries || []).forEach(function(e) {
-    if (e.type === "bill") { extraBills += Number(e.bill) || 0; paid += Number(e.paid) || 0; }
-    else { paid += Number(e.paid != null ? e.paid : e.amount) || 0; }
+    if (e.date) lastDate = e.date;
+    if (e.type === "bill") {
+      extraBills += Number(e.bill) || 0;
+      var p = Number(e.paid) || 0;
+      paid += p;
+      if (p > 0) payCount++;
+    } else {
+      var a = Number(e.paid != null ? e.paid : e.amount) || 0;
+      paid += a;
+      if (a > 0) payCount++;
+    }
   });
   var totalLoan = baseLoan + extraBills;
-  return { totalLoan: totalLoan, paid: paid, balance: Math.max(0, totalLoan - paid) };
+  return {
+    totalLoan: totalLoan,
+    additionalFees: extraBills,
+    paid: paid,
+    balance: Math.max(0, totalLoan - paid),
+    installmentCount: payCount,
+    lastDate: lastDate
+  };
 }
 
 function getCustomAccStats(acc) {
-  var totalBill = 0, totalPaid = 0;
+  var totalBill = 0, additionalBills = 0, totalPaid = 0, payCount = 0, lastDate = "";
   (acc.entries || []).forEach(function(e) {
-    if (e.type === "bill") { totalBill += Number(e.bill) || 0; totalPaid += Number(e.paid) || 0; }
-    else if (e.type === "payment") { totalPaid += Number(e.paid != null ? e.paid : e.amount) || 0; }
-    else { totalBill += Number(e.amount) || 0; }
+    if (e.date) lastDate = e.date;
+    if (e.type === "bill") {
+      var bAmt = Number(e.bill) || 0;
+      totalBill += bAmt;
+      additionalBills += bAmt;
+      var p = Number(e.paid) || 0;
+      totalPaid += p;
+      if (p > 0) payCount++;
+    } else if (e.type === "payment") {
+      var a = Number(e.paid != null ? e.paid : e.amount) || 0;
+      totalPaid += a;
+      if (a > 0) payCount++;
+    } else {
+      var x = Number(e.amount) || 0;
+      totalBill += x;
+      additionalBills += x;
+    }
   });
-  return { totalBill: totalBill, totalPaid: totalPaid, balance: totalBill - totalPaid };
+  return {
+    totalBill: totalBill,
+    additionalFees: additionalBills,
+    totalPaid: totalPaid,
+    balance: totalBill - totalPaid,
+    installmentCount: payCount,
+    lastDate: lastDate
+  };
 }
 
 function pushLiveKhataToCloud() {
@@ -598,7 +830,23 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_stu_" + s.id);
     if (s.liveSync) {
       var st = getStudentStats(s);
-      batch.set(ref, { docId: senderPhone + "_stu_" + s.id, kind: "student", targetPhone: ph, senderPhone: senderPhone, orgName: s.orgName || senderOrg, personName: s.studentName || "", group: s.group || "", totalBill: st.totalFee, totalPaid: st.paid, balance: st.balance, entries: s.entries || [], updatedAt: Date.now() }, { merge: true });
+      batch.set(ref, {
+        docId: senderPhone + "_stu_" + s.id,
+        kind: "student",
+        targetPhone: ph,
+        senderPhone: senderPhone,
+        orgName: s.orgName || senderOrg,
+        personName: s.studentName || "",
+        group: s.group || "",
+        totalBill: st.totalFee,
+        additionalFees: st.additionalFees,
+        totalPaid: st.paid,
+        balance: st.balance,
+        installmentCount: st.installmentCount,
+        lastDate: st.lastDate,
+        entries: s.entries || [],
+        updatedAt: Date.now()
+      }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -607,7 +855,23 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_cus_" + c.id);
     if (c.liveSync) {
       var cst = getCustomerStats(c);
-      batch.set(ref, { docId: senderPhone + "_cus_" + c.id, kind: "customer", targetPhone: ph, senderPhone: senderPhone, orgName: c.orgName || senderOrg, personName: c.name || "", group: c.group || "", totalBill: cst.totalBill, totalPaid: cst.totalPaid, balance: cst.balance, entries: c.entries || [], updatedAt: Date.now() }, { merge: true });
+      batch.set(ref, {
+        docId: senderPhone + "_cus_" + c.id,
+        kind: "customer",
+        targetPhone: ph,
+        senderPhone: senderPhone,
+        orgName: c.orgName || senderOrg,
+        personName: c.name || "",
+        group: c.group || "",
+        totalBill: cst.totalBill,
+        additionalFees: cst.totalBill,
+        totalPaid: cst.totalPaid,
+        balance: cst.balance,
+        installmentCount: cst.installmentCount,
+        lastDate: cst.lastDate,
+        entries: c.entries || [],
+        updatedAt: Date.now()
+      }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -616,7 +880,23 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_wrk_" + w.id);
     if (w.liveSync) {
       var wst = getWorkerStats(w);
-      batch.set(ref, { docId: senderPhone + "_wrk_" + w.id, kind: "worker", targetPhone: ph, senderPhone: senderPhone, orgName: w.orgName || senderOrg, personName: w.name || "", group: w.group || "", totalBill: wst.totalWorkBill, totalPaid: wst.totalAdvance, balance: wst.balance, entries: w.entries || [], updatedAt: Date.now() }, { merge: true });
+      batch.set(ref, {
+        docId: senderPhone + "_wrk_" + w.id,
+        kind: "worker",
+        targetPhone: ph,
+        senderPhone: senderPhone,
+        orgName: w.orgName || senderOrg,
+        personName: w.name || "",
+        group: w.group || "",
+        totalBill: wst.totalWorkBill,
+        additionalFees: wst.totalWorkBill,
+        totalPaid: wst.totalAdvance,
+        balance: wst.balance,
+        installmentCount: wst.installmentCount,
+        lastDate: wst.lastDate,
+        entries: w.entries || [],
+        updatedAt: Date.now()
+      }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -625,7 +905,23 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_bnk_" + b.id);
     if (b.liveSync) {
       var bst = getBankStats(b);
-      batch.set(ref, { docId: senderPhone + "_bnk_" + b.id, kind: "bank", targetPhone: ph, senderPhone: senderPhone, orgName: b.orgName || senderOrg, personName: b.accountHolder || "", group: b.loanTitle || b.group || "", totalBill: bst.totalLoan, totalPaid: bst.paid, balance: bst.balance, entries: b.entries || [], updatedAt: Date.now() }, { merge: true });
+      batch.set(ref, {
+        docId: senderPhone + "_bnk_" + b.id,
+        kind: "bank",
+        targetPhone: ph,
+        senderPhone: senderPhone,
+        orgName: b.orgName || senderOrg,
+        personName: b.accountHolder || "",
+        group: b.loanTitle || b.group || "",
+        totalBill: bst.totalLoan,
+        additionalFees: bst.additionalFees,
+        totalPaid: bst.paid,
+        balance: bst.balance,
+        installmentCount: bst.installmentCount,
+        lastDate: bst.lastDate,
+        entries: b.entries || [],
+        updatedAt: Date.now()
+      }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -635,7 +931,23 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_cst_" + ce.id);
     if (ce.liveSync !== false) {
       var cest = getCustomAccStats(ce);
-      batch.set(ref, { docId: senderPhone + "_cst_" + ce.id, kind: "custom", targetPhone: ph, senderPhone: senderPhone, orgName: (ck && ck.title) || senderOrg, personName: ce.name || "", group: (ck && ck.title) || "", totalBill: cest.totalBill, totalPaid: cest.totalPaid, balance: cest.balance, entries: ce.entries || [], updatedAt: Date.now() }, { merge: true });
+      batch.set(ref, {
+        docId: senderPhone + "_cst_" + ce.id,
+        kind: "custom",
+        targetPhone: ph,
+        senderPhone: senderPhone,
+        orgName: (ck && ck.title) || senderOrg,
+        personName: ce.name || "",
+        group: (ck && ck.title) || "",
+        totalBill: cest.totalBill,
+        additionalFees: cest.additionalFees,
+        totalPaid: cest.totalPaid,
+        balance: cest.balance,
+        installmentCount: cest.installmentCount,
+        lastDate: cest.lastDate,
+        entries: ce.entries || [],
+        updatedAt: Date.now()
+      }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -908,9 +1220,9 @@ pCanvas.addEventListener("mousedown", function(e) { isDrawingPattern = true; sel
 window.addEventListener("mousemove", handlePatternMove);
 window.addEventListener("mouseup", finishPatternDraw);
 
-/* ================= VIEWS & RENDERING ================= */
-var activeHomeView = null, selectedKhataId = null, activeCustomKhataId = null, selectedGroup = "ALL", khataSearchQuery = "";
-var activeFormType = null, editingRecordId = null, activeTargetListName = "";
+/* ================= VIEWS & INSIDE-CARD UPDATES ================= */
+var activeHomeView = null, selectedKhataId = null, activeCustomKhataId = null, selectedGroup = "ALL";
+var activeFormType = null, editingRecordId = null, activeTargetListName = "", editingSubEntryId = "";
 
 function editUserName() {
   var n = prompt("Apna naam likhein:", getActiveUserName());
@@ -919,7 +1231,7 @@ function editUserName() {
 function openHomeSection(sec, id) {
   activeHomeView = sec; selectedKhataId = id || null;
   if (sec === "sk_custom_list" && id) activeCustomKhataId = id;
-  if (["sk_workers", "sk_customers", "sk_schools", "sk_banks", "sk_custom_list"].indexOf(sec) !== -1) { selectedGroup = "ALL"; khataSearchQuery = ""; }
+  if (["sk_workers", "sk_customers", "sk_schools", "sk_banks", "sk_custom_list"].indexOf(sec) !== -1) selectedGroup = "ALL";
   renderHome();
 }
 function backToHomeCards() {
@@ -950,30 +1262,36 @@ function renderGroupStrip(category) {
   );
 }
 
-function renderUnifiedEntriesHtml(entries, listName, personId, accentColor) {
-  return (entries || []).slice().reverse().map(function(e) {
-    var isWorker = listName === "workers";
-    var isBill = e.type === "bill" || (Number(e.bill) > 0);
-    var cashAmt = Number(e.paid != null ? e.paid : e.amount) || 0;
-    var billAmt = Number(e.bill) || 0;
-    var labelTxt = isWorker
-      ? (isBill
-          ? ("Advance / Bill — " + esc(e.item || e.note || "Work Entry"))
-          : ("Advance Given — " + esc(e.item || e.note || "Advance")))
-      : (isBill
-          ? esc(e.item || e.note || "Bill Added")
-          : ("💵 " + esc(e.item || e.note || "Cash Received")));
-
-    return (
-      '<div class="clean-vault-card">' +
-        '<div class="cvc-top"><strong>📅 ' + formatDateNice(e.date) + ' — ' + labelTxt + '</strong><button type="button" class="mini-btn red" onclick="deleteKhataSubEntry(\'' + listName + '\',\'' + personId + '\',\'' + e.id + '\')">✕</button></div>' +
-        (isBill
-          ? '<div class="tx-metrics"><div><span>' + (isWorker ? 'Work / Bill' : 'Bill') + '</span><strong>' + formatINR(billAmt) + '</strong></div><div><span>' + (isWorker ? 'Advance' : 'Cash Paid') + '</span><strong style="color:var(--accent);">' + formatINR(cashAmt) + '</strong></div><div><span>Balance</span><strong>' + formatINR(billAmt - cashAmt) + '</strong></div></div>'
-          : '<div class="cvc-sub" style="color:' + (accentColor || 'var(--accent)') + ';font-weight:700;">' + (isWorker ? ('Advance Given: ' + formatINR(cashAmt)) : ('Cash Paid: - ' + formatINR(cashAmt))) + '</div>'
-        ) +
-      '</div>'
-    );
-  }).join("");
+function renderInsideCardEntries(entries, listName, personId) {
+  var list = Array.isArray(entries) ? entries.slice().reverse() : [];
+  if (!list.length) {
+    return '<div class="inside-entry-box"><div class="cvc-sub">Abhi koi entry nahi hai. Upar se Bill ya Cash add karein.</div></div>';
+  }
+  return (
+    '<div class="inside-entry-box">' +
+      list.map(function(e) {
+        var isWorker = listName === "workers";
+        var isBill = e.type === "bill" || (Number(e.bill) > 0);
+        var cashAmt = Number(e.paid != null ? e.paid : e.amount) || 0;
+        var billAmt = Number(e.bill) || 0;
+        var mainTitle = isBill
+          ? (esc(e.item || e.note || "Bill") + " • Bill: " + formatINR(billAmt) + (cashAmt > 0 ? (" | Paid: " + formatINR(cashAmt)) : ""))
+          : ((isWorker ? "Advance Given: " : "Cash Paid: ") + formatINR(cashAmt) + (e.item || e.note ? (" (" + esc(e.item || e.note) + ")") : ""));
+        return (
+          '<div class="inside-entry-row">' +
+            '<div>' +
+              '<strong>📅 ' + formatDateNice(e.date) + ' — ' + mainTitle + '</strong>' +
+              (isBill ? ('<small>Balance: ' + formatINR(billAmt - cashAmt) + '</small>') : '') +
+            '</div>' +
+            '<div class="inside-entry-btns">' +
+              '<button type="button" class="mini-btn" onclick="openEditSubEntryForm(\'' + listName + '\',\'' + personId + '\',\'' + e.id + '\')">Edit</button>' +
+              '<button type="button" class="mini-btn red" onclick="deleteKhataSubEntry(\'' + listName + '\',\'' + personId + '\',\'' + e.id + '\')">✕</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("") +
+    '</div>'
+  );
 }
 
 function toggleKhataSync(listName, id, checked) {
@@ -1096,23 +1414,52 @@ function renderHome() {
   if (activeHomeView === "sk_worker_detail") {
     var w = (k.workers || []).find(function(x) { return x.id === selectedKhataId; }); if (!w) return;
     var wst = getWorkerStats(w);
+    lastFormattedShareText = buildSmartCardShareText({
+      orgTitle: w.orgName || k.orgName || getActiveUserName(),
+      personTitle: w.name,
+      phone: w.phone,
+      totalLabel: "Work / Bill",
+      totalVal: wst.totalWorkBill,
+      paidLabel: "Advance Given",
+      paidVal: wst.totalAdvance,
+      installmentCount: wst.installmentCount,
+      balLabel: "Balance",
+      balVal: wst.balance,
+      entries: w.entries
+    });
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Workers</button><button type="button" class="mini-btn red" onclick="deleteKhataPerson(\'workers\',\'' + w.id + '\',\'sk_workers\')">🗑 Delete</button></div>' +
       '<div class="clean-vault-card">' +
         '<div class="cvc-top"><strong>👷 ' + esc(w.name) + '</strong><span class="cvc-badge">Advance: ' + formatINR(wst.totalAdvance) + '</span></div>' +
-        '<div class="cvc-sub">📞 ' + esc(w.phone || 'N/A') + ' • Advance Given: ' + formatINR(wst.totalAdvance) + ' | Work/Bill: ' + formatINR(wst.totalWorkBill) + ' | Balance: ' + formatINR(wst.balance) + '</div>' +
+        '<div class="cvc-sub">📞 ' + esc(w.phone || 'N/A') + ' • Advance Given: ' + formatINR(wst.totalAdvance) + ' | Work/Bill: ' + formatINR(wst.totalWorkBill) + ' | Bal: ' + formatINR(wst.balance) + '</div>' +
         '<div class="cvc-actions">' +
           '<button type="button" class="mini-btn green" onclick="openUniversalCashForm(\'workers\',\'' + w.id + '\')">+ Give Advance</button>' +
-          '<button type="button" class="mini-btn" onclick="openUniversalBillForm(\'workers\',\'' + w.id + '\')">+ New Work Bill</button>' +
+          '<button type="button" class="mini-btn" onclick="openUniversalBillForm(\'workers\',\'' + w.id + '\')">+ New Bill</button>' +
+          '<button type="button" class="mini-btn" onclick="openEditAccountForm(\'workers\',\'' + w.id + '\')">Edit</button>' +
+          '<button type="button" class="mini-btn" onclick="copyLastSmartCard()">📋 Copy</button>' +
+          '<button type="button" class="mini-btn share" onclick="shareLastSmartCard(\'' + escAttr(w.phone) + '\')">📤 Share</button>' +
         '</div>' +
-      '</div>' +
-      renderUnifiedEntriesHtml(w.entries, "workers", w.id, "var(--worker)");
+        renderInsideCardEntries(w.entries, "workers", w.id) +
+      '</div>';
     return;
   }
 
   if (activeHomeView === "sk_customer_detail") {
     var c = (k.customers || []).find(function(x) { return x.id === selectedKhataId; }); if (!c) return;
     var cst = getCustomerStats(c);
+    lastFormattedShareText = buildSmartCardShareText({
+      orgTitle: c.orgName || k.orgName || getActiveUserName(),
+      personTitle: c.name,
+      phone: c.phone,
+      totalLabel: "Total Bill",
+      totalVal: cst.totalBill,
+      paidLabel: "Cash Paid",
+      paidVal: cst.totalPaid,
+      installmentCount: cst.installmentCount,
+      balLabel: "Balance",
+      balVal: cst.balance,
+      entries: c.entries
+    });
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Customers</button><button type="button" class="mini-btn red" onclick="deleteKhataPerson(\'customers\',\'' + c.id + '\',\'sk_customers\')">🗑 Delete</button></div>' +
       '<div class="clean-vault-card">' +
@@ -1121,39 +1468,114 @@ function renderHome() {
         '<div class="cvc-actions">' +
           '<button type="button" class="mini-btn green" onclick="openUniversalBillForm(\'customers\',\'' + c.id + '\')">+ New Bill</button>' +
           '<button type="button" class="mini-btn" onclick="openUniversalCashForm(\'customers\',\'' + c.id + '\')">💰 Receive Cash</button>' +
+          '<button type="button" class="mini-btn" onclick="openEditAccountForm(\'customers\',\'' + c.id + '\')">Edit</button>' +
+          '<button type="button" class="mini-btn" onclick="copyLastSmartCard()">📋 Copy</button>' +
+          '<button type="button" class="mini-btn share" onclick="shareLastSmartCard(\'' + escAttr(c.phone) + '\')">📤 Share</button>' +
         '</div>' +
-      '</div>' +
-      renderUnifiedEntriesHtml(c.entries, "customers", c.id, "var(--accent)");
+        renderInsideCardEntries(c.entries, "customers", c.id) +
+      '</div>';
     return;
   }
 
   if (activeHomeView === "sk_student_detail") {
     var s = (k.students || []).find(function(x) { return x.id === selectedKhataId; }); if (!s) return;
     var sst = getStudentStats(s);
+    lastFormattedShareText = buildSmartCardShareText({
+      orgTitle: s.orgName || k.orgName || getActiveUserName(),
+      personTitle: s.studentName + (s.group ? (" • " + s.group) : ""),
+      phone: s.phone,
+      totalLabel: "Total Fees / Bills",
+      totalVal: sst.totalFee,
+      extraLabel: "Additional Fees",
+      extraVal: sst.additionalFees,
+      paidLabel: "Cash Paid",
+      paidVal: sst.paid,
+      installmentCount: sst.installmentCount,
+      balLabel: "Balance Due",
+      balVal: sst.balance,
+      entries: s.entries
+    });
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← School</button><button type="button" class="mini-btn red" onclick="deleteKhataPerson(\'students\',\'' + s.id + '\',\'sk_schools\')">🗑 Delete</button></div>' +
-      '<div class="clean-vault-card"><div class="cvc-top"><strong>🎓 ' + esc(s.studentName) + '</strong><span class="cvc-badge">Due: ' + formatINR(sst.balance) + '</span></div><div class="cvc-sub">Total Fees/Bills: ' + formatINR(sst.totalFee) + ' | Paid: ' + formatINR(sst.paid) + '</div><div class="cvc-actions"><button type="button" class="mini-btn green" onclick="openUniversalBillForm(\'students\',\'' + s.id + '\')">+ New Bill</button><button type="button" class="mini-btn" onclick="openUniversalCashForm(\'students\',\'' + s.id + '\')">💰 Receive Cash</button></div></div>' +
-      renderUnifiedEntriesHtml(s.entries, "students", s.id, "var(--school)");
+      '<div class="clean-vault-card">' +
+        '<div class="cvc-top"><strong>🎓 ' + esc(s.studentName) + '</strong><span class="cvc-badge">Due: ' + formatINR(sst.balance) + '</span></div>' +
+        '<div class="cvc-sub">📞 ' + esc(s.phone || 'N/A') + ' • Total Fees/Bills: ' + formatINR(sst.totalFee) + ' (Additional: ' + formatINR(sst.additionalFees) + ') | Paid: ' + formatINR(sst.paid) + '</div>' +
+        '<div class="cvc-actions">' +
+          '<button type="button" class="mini-btn green" onclick="openUniversalBillForm(\'students\',\'' + s.id + '\')">+ New Bill</button>' +
+          '<button type="button" class="mini-btn" onclick="openUniversalCashForm(\'students\',\'' + s.id + '\')">💰 Receive Cash</button>' +
+          '<button type="button" class="mini-btn" onclick="openEditAccountForm(\'students\',\'' + s.id + '\')">Edit</button>' +
+          '<button type="button" class="mini-btn" onclick="copyLastSmartCard()">📋 Copy</button>' +
+          '<button type="button" class="mini-btn share" onclick="shareLastSmartCard(\'' + escAttr(s.phone) + '\')">📤 Share</button>' +
+        '</div>' +
+        renderInsideCardEntries(s.entries, "students", s.id) +
+      '</div>';
     return;
   }
 
   if (activeHomeView === "sk_bank_detail") {
     var b = (k.banks || []).find(function(x) { return x.id === selectedKhataId; }); if (!b) return;
     var bst = getBankStats(b);
+    lastFormattedShareText = buildSmartCardShareText({
+      orgTitle: b.orgName || k.orgName || getActiveUserName(),
+      personTitle: b.accountHolder + (b.loanTitle ? (" • " + b.loanTitle) : ""),
+      phone: b.phone,
+      totalLabel: "Total Loan / Bill",
+      totalVal: bst.totalLoan,
+      paidLabel: "Paid",
+      paidVal: bst.paid,
+      installmentCount: bst.installmentCount,
+      balLabel: "Balance Left",
+      balVal: bst.balance,
+      entries: b.entries
+    });
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Bank</button><button type="button" class="mini-btn red" onclick="deleteKhataPerson(\'banks\',\'' + b.id + '\',\'sk_banks\')">🗑 Delete</button></div>' +
-      '<div class="clean-vault-card"><div class="cvc-top"><strong>🏦 ' + esc(b.accountHolder) + '</strong><span class="cvc-badge">Left: ' + formatINR(bst.balance) + '</span></div><div class="cvc-sub">Total: ' + formatINR(bst.totalLoan) + ' | Paid: ' + formatINR(bst.paid) + '</div><div class="cvc-actions"><button type="button" class="mini-btn green" onclick="openUniversalBillForm(\'banks\',\'' + b.id + '\')">+ New Bill</button><button type="button" class="mini-btn" onclick="openUniversalCashForm(\'banks\',\'' + b.id + '\')">💰 Receive Cash</button></div></div>' +
-      renderUnifiedEntriesHtml(b.entries, "banks", b.id, "var(--bank)");
+      '<div class="clean-vault-card">' +
+        '<div class="cvc-top"><strong>🏦 ' + esc(b.accountHolder) + '</strong><span class="cvc-badge">Left: ' + formatINR(bst.balance) + '</span></div>' +
+        '<div class="cvc-sub">📞 ' + esc(b.phone || 'N/A') + ' • Total: ' + formatINR(bst.totalLoan) + ' | Paid: ' + formatINR(bst.paid) + '</div>' +
+        '<div class="cvc-actions">' +
+          '<button type="button" class="mini-btn green" onclick="openUniversalBillForm(\'banks\',\'' + b.id + '\')">+ New Bill</button>' +
+          '<button type="button" class="mini-btn" onclick="openUniversalCashForm(\'banks\',\'' + b.id + '\')">💰 Receive Cash</button>' +
+          '<button type="button" class="mini-btn" onclick="openEditAccountForm(\'banks\',\'' + b.id + '\')">Edit</button>' +
+          '<button type="button" class="mini-btn" onclick="copyLastSmartCard()">📋 Copy</button>' +
+          '<button type="button" class="mini-btn share" onclick="shareLastSmartCard(\'' + escAttr(b.phone) + '\')">📤 Share</button>' +
+        '</div>' +
+        renderInsideCardEntries(b.entries, "banks", b.id) +
+      '</div>';
     return;
   }
 
   if (activeHomeView === "sk_custom_detail") {
     var acc = (k.customEntries || []).find(function(x) { return x.id === selectedKhataId; }); if (!acc) return;
     var cest = getCustomAccStats(acc);
+    var parentCk = (k.customKhatas || []).find(function(x) { return x.id === acc.khataId; });
+    lastFormattedShareText = buildSmartCardShareText({
+      orgTitle: (parentCk && parentCk.title) || k.orgName || getActiveUserName(),
+      personTitle: acc.name,
+      phone: acc.phone,
+      totalLabel: "Total Bill",
+      totalVal: cest.totalBill,
+      paidLabel: "Cash Paid",
+      paidVal: cest.totalPaid,
+      installmentCount: cest.installmentCount,
+      balLabel: "Balance",
+      balVal: cest.balance,
+      entries: acc.entries
+    });
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Back</button><button type="button" class="mini-btn red" onclick="deleteCustomAcc(\'' + acc.id + '\')">🗑 Delete</button></div>' +
-      '<div class="clean-vault-card"><div class="cvc-top"><strong>' + esc(acc.name) + '</strong><span class="cvc-badge">Bal: ' + formatINR(cest.balance) + '</span></div><div class="cvc-sub">Bill: ' + formatINR(cest.totalBill) + ' | Paid: ' + formatINR(cest.totalPaid) + '</div><div class="cvc-actions"><button type="button" class="mini-btn green" onclick="openUniversalBillForm(\'customEntries\',\'' + acc.id + '\')">+ New Bill</button><button type="button" class="mini-btn" onclick="openUniversalCashForm(\'customEntries\',\'' + acc.id + '\')">💰 Receive Cash</button></div></div>' +
-      renderUnifiedEntriesHtml(acc.entries, "customEntries", acc.id, "var(--custom)");
+      '<div class="clean-vault-card">' +
+        '<div class="cvc-top"><strong>' + esc(acc.name) + '</strong><span class="cvc-badge">Bal: ' + formatINR(cest.balance) + '</span></div>' +
+        '<div class="cvc-sub">📞 ' + esc(acc.phone || 'N/A') + ' • Bill: ' + formatINR(cest.totalBill) + ' | Paid: ' + formatINR(cest.totalPaid) + '</div>' +
+        '<div class="cvc-actions">' +
+          '<button type="button" class="mini-btn green" onclick="openUniversalBillForm(\'customEntries\',\'' + acc.id + '\')">+ New Bill</button>' +
+          '<button type="button" class="mini-btn" onclick="openUniversalCashForm(\'customEntries\',\'' + acc.id + '\')">💰 Receive Cash</button>' +
+          '<button type="button" class="mini-btn" onclick="openEditAccountForm(\'customEntries\',\'' + acc.id + '\')">Edit</button>' +
+          '<button type="button" class="mini-btn" onclick="copyLastSmartCard()">📋 Copy</button>' +
+          '<button type="button" class="mini-btn share" onclick="shareLastSmartCard(\'' + escAttr(acc.phone) + '\')">📤 Share</button>' +
+        '</div>' +
+        renderInsideCardEntries(acc.entries, "customEntries", acc.id) +
+      '</div>';
     return;
   }
 
@@ -1170,8 +1592,7 @@ function renderHome() {
         return (
           '<div class="clean-vault-card" onclick="openHomeSection(\'mk_contact_detail\',\'' + mc.id + '\')" style="cursor:pointer;">' +
             '<div class="cvc-top"><strong>👤 ' + esc(mc.name) + '</strong><span class="cvc-badge">' + formatINR(bal) + '</span></div>' +
-            '<div class="cvc-sub">📞 ' + esc(mc.phone || '') + ' • ' + (incoming.length ? (incoming.length + ' Khata Records') : 'No Shared Records') + '</div>' +
-            '<div class="cvc-actions"><button type="button" class="mini-btn green" onclick="event.stopPropagation();openHomeSection(\'mk_contact_detail\',\'' + mc.id + '\')">View Details →</button></div>' +
+            '<div class="cvc-sub">📞 ' + esc(mc.phone || '') + ' • Tap to view detail</div>' +
           '</div>'
         );
       }).join("") : '<div class="clean-vault-card"><div class="cvc-sub">Abhi koi contact add nahi hai. + Add Contact dabayein.</div></div>');
@@ -1185,49 +1606,163 @@ function renderHome() {
       return myPhoneNorm && cNorm && normalizePhone(item.targetPhone) === myPhoneNorm && normalizePhone(item.senderPhone) === cNorm;
     });
 
-    var detailCardsHtml = incoming.length ? incoming.map(function(rec) {
-      var rowsHtml = (rec.entries || []).slice().reverse().map(function(e) {
-        var isBill = e.type === "bill" || Number(e.bill) > 0;
-        var cashAmt = Number(e.paid != null ? e.paid : e.amount) || 0;
-        var billAmt = Number(e.bill) || 0;
-        return (
-          '<div class="clean-vault-card" style="margin-top:6px;">' +
-            '<div class="cvc-top"><strong>📅 ' + formatDateNice(e.date) + ' — ' + esc(e.item || e.note || (isBill ? "Bill" : "Payment")) + '</strong></div>' +
-            (isBill
-              ? '<div class="tx-metrics"><div><span>Bill</span><strong>' + formatINR(billAmt) + '</strong></div><div><span>Paid / Adv</span><strong style="color:var(--accent);">' + formatINR(cashAmt) + '</strong></div><div><span>Balance</span><strong>' + formatINR(billAmt - cashAmt) + '</strong></div></div>'
-              : '<div class="cvc-sub" style="color:var(--accent);font-weight:700;">Amount: ' + formatINR(cashAmt) + '</div>'
-            ) +
-          '</div>'
-        );
-      }).join("");
+    var totalBalance = 0, totalBillSum = 0, totalAdditionalSum = 0, totalCashPaidSum = 0, totalInstallmentsCount = 0;
+    var allPaymentsHistory = [], orgTitle = mc.name;
 
-      return (
-        '<div class="clean-vault-card" style="border-color:rgba(56,189,248,0.45);">' +
-          '<div class="cvc-top"><strong>📒 ' + esc(rec.orgName || mc.name) + '</strong><span class="cvc-badge">Bal: ' + formatINR(rec.balance) + '</span></div>' +
-          '<div class="cvc-sub">' + (rec.personName ? ('Account: ' + esc(rec.personName) + ' • ') : '') + 'Bill: ' + formatINR(rec.totalBill) + ' | Paid/Adv: ' + formatINR(rec.totalPaid) + '</div>' +
-          rowsHtml +
-        '</div>'
-      );
-    }).join("") : '<div class="clean-vault-card"><div class="cvc-sub">Is contact (' + esc(mc.phone || '') + ') se abhi koi hisab history nahi aayi hai.</div></div>';
+    incoming.forEach(function(rec) {
+      if (rec.orgName) orgTitle = rec.orgName;
+      totalBalance += Number(rec.balance) || 0;
+      totalBillSum += Number(rec.totalBill) || 0;
+      totalAdditionalSum += Number(rec.additionalFees != null ? rec.additionalFees : rec.totalBill) || 0;
+      totalCashPaidSum += Number(rec.totalPaid) || 0;
+      totalInstallmentsCount += Number(rec.installmentCount) || 0;
+      (rec.entries || []).forEach(function(e) { allPaymentsHistory.push(e); });
+    });
+
+    lastFormattedShareText = buildSmartCardShareText({
+      orgTitle: orgTitle,
+      personTitle: getActiveUserName() + " (Contact: " + mc.name + ")",
+      phone: mc.phone,
+      totalLabel: "Total Bill / Fees",
+      totalVal: totalBillSum,
+      extraLabel: "Additional Fees / Bills",
+      extraVal: totalAdditionalSum,
+      paidLabel: "Cash Paid Total",
+      paidVal: totalCashPaidSum,
+      installmentCount: totalInstallmentsCount,
+      balLabel: "Balance Amount",
+      balVal: totalBalance,
+      entries: allPaymentsHistory
+    });
+
+    var payRowsHtml = allPaymentsHistory.length
+      ? allPaymentsHistory.slice().reverse().map(function(e) {
+          var isBill = e.type === "bill" || Number(e.bill) > 0;
+          var amt = isBill ? (Number(e.bill) || 0) : (Number(e.paid != null ? e.paid : e.amount) || 0);
+          var paidInBill = Number(e.paid) || 0;
+          return (
+            '<div class="inside-entry-row">' +
+              '<div>' +
+                '<strong>📅 ' + formatDateNice(e.date) + ' — ' + (isBill ? ('Additional Bill/Fee: ' + formatINR(amt) + (paidInBill > 0 ? (' | Cash Paid: ' + formatINR(paidInBill)) : '')) : ('Cash Paid: ' + formatINR(amt))) + '</strong>' +
+                '<small>' + esc(e.item || e.note || (isBill ? "Additional Fee/Bill" : "Installment Cash")) + '</small>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("")
+      : '<div class="cvc-sub">Abhi koi payment ya additional fee history nahi hai.</div>';
 
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← My Khata</button><button type="button" class="mini-btn red" onclick="deleteMyContact(\'' + mc.id + '\')">🗑 Delete</button></div>' +
-      '<div class="clean-vault-card"><div class="cvc-top"><strong>👤 ' + esc(mc.name) + '</strong><span class="cvc-badge">📞 ' + esc(mc.phone || '') + '</span></div></div>' +
-      detailCardsHtml;
+      '<div class="clean-vault-card">' +
+        '<div class="cvc-top"><strong style="font-size:15px;">📒 ' + esc(orgTitle) + '</strong><span class="cvc-badge" style="font-size:12px;">Bal: ' + formatINR(totalBalance) + '</span></div>' +
+        '<div class="cvc-sub">Contact: ' + esc(mc.name) + ' • 📞 ' + esc(mc.phone || '') + '</div>' +
+        '<div class="master-stat-grid">' +
+          '<div class="master-stat-box"><span>Balance Amount</span><strong>' + formatINR(totalBalance) + '</strong></div>' +
+          '<div class="master-stat-box"><span>Cash Paid Total</span><strong style="color:var(--accent);">' + formatINR(totalCashPaidSum) + '</strong></div>' +
+          '<div class="master-stat-box"><span>Installments Paid</span><strong>' + totalInstallmentsCount + '</strong></div>' +
+          '<div class="master-stat-box"><span>Additional Fees / Bills</span><strong style="color:var(--school);">' + formatINR(totalAdditionalSum) + '</strong></div>' +
+        '</div>' +
+        '<div class="cvc-sub">Total Bill / Fees: <b>' + formatINR(totalBillSum) + '</b></div>' +
+        '<div class="cvc-actions">' +
+          '<button type="button" class="mini-btn" onclick="copyLastSmartCard()">📋 Copy</button>' +
+          '<button type="button" class="mini-btn share" onclick="shareLastSmartCard(\'' + escAttr(mc.phone) + '\')">📤 Share</button>' +
+        '</div>' +
+        '<div class="inside-entry-box">' +
+          '<strong style="font-size:12px;color:#fff;">Cash Paid Dates & Additional History</strong>' +
+          payRowsHtml +
+        '</div>' +
+      '</div>';
     return;
   }
 
   if (activeHomeView === "bio") {
-    area.innerHTML = '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button><span class="subview-title">MyBio</span><button type="button" class="cat-add-btn" onclick="openBioForm()">Edit</button></div><div class="bio-id-card"><h4>' + esc(getActiveUserName()) + '</h4><p>📞 ' + esc(state.bio.contactNumber || '') + '</p><p>✉ ' + esc(state.bio.email || '') + '</p></div>';
+    lastFormattedShareText = [
+      "🪪 ChatWithDiary",
+      "━━━━━━━━━━━━━━━━━━━━",
+      "👤 " + getActiveUserName(),
+      state.bio.contactNumber ? ("📞 " + state.bio.contactNumber) : "",
+      state.bio.email ? ("✉️ " + state.bio.email) : "",
+      "━━━━━━━━━━━━━━━━━━━━",
+      "— ChatWithDiary"
+    ].filter(Boolean).join("\n");
+
+    area.innerHTML =
+      '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button><span class="subview-title">MyBio</span><button type="button" class="cat-add-btn" onclick="openBioForm()">Edit</button></div>' +
+      '<div class="bio-id-card">' +
+        '<h4>' + esc(getActiveUserName()) + '</h4>' +
+        '<p>📞 ' + esc(state.bio.contactNumber || '') + '</p>' +
+        '<p>✉ ' + esc(state.bio.email || '') + '</p>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;">' +
+          '<button type="button" class="mini-btn" onclick="copyLastSmartCard()">📋 Copy</button>' +
+          '<button type="button" class="mini-btn share" onclick="shareLastSmartCard(\'\')">📤 Share</button>' +
+        '</div>' +
+      '</div>';
     return;
   }
 
-  var t = activeHomeView, list = state.vault[t] || [];
-  area.innerHTML =
-    '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button><span class="subview-title">' + esc(t.toUpperCase()) + '</span><button type="button" class="cat-add-btn" onclick="openVaultForm(\'' + t + '\',null)">+ Add</button></div>' +
-    list.map(function(it) {
-      return '<div class="clean-vault-card"><div class="cvc-top"><strong>' + esc(it.bankName || it.appName || "Item") + '</strong><button type="button" class="mini-btn red" onclick="deleteVaultItem(\'' + t + '\',\'' + it.id + '\')">Delete</button></div><div class="cvc-sub">' + esc(it.accountNumber || '') + '</div></div>';
-    }).join("");
+  // BANK DETAILS & USERNAME & PASSWORD (MULTIPLE CARDS WITH COPY, SHARE, EDIT, DELETE)
+  if (activeHomeView === "bank") {
+    var blist = state.vault.bank || [];
+    area.innerHTML =
+      '<div class="subview-bar">' +
+        '<button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button>' +
+        '<span class="subview-title">🏦 Bank Details</span>' +
+        '<button type="button" class="cat-add-btn" onclick="openVaultForm(\'bank\',null)">+ Add Bank</button>' +
+      '</div>' +
+      (blist.length ? blist.map(function(it) {
+        return (
+          '<div class="clean-vault-card">' +
+            '<div class="cvc-top"><strong>🏦 ' + esc(it.bankName || "Bank Account") + '</strong><span class="cvc-badge">Bank</span></div>' +
+            '<div class="cvc-sub">' +
+              (it.holderName ? ('<b>Holder:</b> ' + esc(it.holderName) + '<br>') : '') +
+              (it.accountNumber ? ('<b>A/C / IBAN:</b> ' + esc(it.accountNumber) + '<br>') : '') +
+              (it.ifsc ? ('<b>IFSC Code:</b> ' + esc(it.ifsc) + '<br>') : '') +
+              (it.branchCode ? ('<b>Branch Code:</b> ' + esc(it.branchCode) + '<br>') : '') +
+              (it.details ? ('<b>Details:</b> ' + esc(it.details)) : '') +
+            '</div>' +
+            '<div class="cvc-actions">' +
+              '<button type="button" class="mini-btn" onclick="copyVaultRecordCard(\'bank\',\'' + it.id + '\')">📋 Copy</button>' +
+              '<button type="button" class="mini-btn share" onclick="shareVaultRecordCard(\'bank\',\'' + it.id + '\')">📤 Share</button>' +
+              '<button type="button" class="mini-btn" onclick="openVaultForm(\'bank\',\'' + it.id + '\')">Edit</button>' +
+              '<button type="button" class="mini-btn red" onclick="deleteVaultItem(\'bank\',\'' + it.id + '\')">Delete</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("") : '<div class="clean-vault-card"><div class="cvc-sub">Bank detail khali hai. Upar + Add Bank dabayein.</div></div>');
+    return;
+  }
+
+  if (activeHomeView === "pass") {
+    var plist = state.vault.pass || [];
+    area.innerHTML =
+      '<div class="subview-bar">' +
+        '<button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button>' +
+        '<span class="subview-title">🔑 Username & Password</span>' +
+        '<button type="button" class="cat-add-btn" onclick="openVaultForm(\'pass\',null)">+ Add Login</button>' +
+      '</div>' +
+      (plist.length ? plist.map(function(it) {
+        return (
+          '<div class="clean-vault-card">' +
+            '<div class="cvc-top"><strong>🔑 ' + esc(it.siteOrAppName || it.authUserName || "Login") + '</strong><span class="cvc-badge">Login</span></div>' +
+            '<div class="cvc-sub">' +
+              (it.authUserName ? ('<b>Auth User Name:</b> ' + esc(it.authUserName) + '<br>') : '') +
+              (it.siteOrAppName ? ('<b>Website / App:</b> ' + esc(it.siteOrAppName) + '<br>') : '') +
+              (it.username ? ('<b>Username:</b> ' + esc(it.username) + '<br>') : '') +
+              (it.password ? ('<b>Password:</b> ' + esc(it.password) + '<br>') : '') +
+              (it.urlLink ? ('<b>URL Link:</b> ' + esc(it.urlLink) + '<br>') : '') +
+              (it.details ? ('<b>Details:</b> ' + esc(it.details)) : '') +
+            '</div>' +
+            '<div class="cvc-actions">' +
+              '<button type="button" class="mini-btn" onclick="copyVaultRecordCard(\'pass\',\'' + it.id + '\')">📋 Copy</button>' +
+              '<button type="button" class="mini-btn share" onclick="shareVaultRecordCard(\'pass\',\'' + it.id + '\')">📤 Share</button>' +
+              '<button type="button" class="mini-btn" onclick="openVaultForm(\'pass\',\'' + it.id + '\')">Edit</button>' +
+              '<button type="button" class="mini-btn red" onclick="deleteVaultItem(\'pass\',\'' + it.id + '\')">Delete</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("") : '<div class="clean-vault-card"><div class="cvc-sub">Username & Password khali hai. Upar + Add Login dabayein.</div></div>');
+    return;
+  }
 }
 
 function openUniversalBillForm(listName, id) {
@@ -1237,8 +1772,8 @@ function openUniversalBillForm(listName, id) {
   $("vaultFormSubmitBtn").textContent = "Save Bill";
   $("vaultFormFields").innerHTML =
     '<div class="f-group"><label>Date *</label><input type="date" name="date" value="' + todayISO() + '"></div>' +
-    '<div class="f-group"><label>' + (isWorker ? 'Work / Reason *' : 'Item / Bill Reason *') + '</label><input name="item" required placeholder="' + (isWorker ? 'e.g. Slab Work, Contract' : 'e.g. Item Kya Liye, Exam Fee') + '"></div>' +
-    '<div class="f-group"><label>' + (isWorker ? 'Work Amount / Bill (₹) *' : 'Total Bill (₹) *') + '</label><input type="number" name="bill" required placeholder="2500"></div>' +
+    '<div class="f-group"><label>' + (isWorker ? 'Work / Reason *' : 'Item / Bill Reason *') + '</label><input name="item" required placeholder="' + (isWorker ? 'e.g. Slab Work, Contract' : 'e.g. Item Kya Liye, Additional Fee') + '"></div>' +
+    '<div class="f-group"><label>' + (isWorker ? 'Work Amount / Bill (₹) *' : 'Total Bill / Additional Fee (₹) *') + '</label><input type="number" name="bill" required placeholder="2500"></div>' +
     '<div class="f-group"><label>' + (isWorker ? 'Advance Given Now (₹)' : 'Cash Paid Now (₹)') + '</label><input type="number" name="paid" placeholder="0"></div>';
   $("formModal").classList.remove("hidden");
 }
@@ -1252,6 +1787,36 @@ function openUniversalCashForm(listName, id) {
     '<div class="f-group"><label>Date *</label><input type="date" name="date" value="' + todayISO() + '"></div>' +
     '<div class="f-group"><label>' + (isWorker ? 'Advance Kitna Diya (₹) *' : 'Cash Received (₹) *') + '</label><input type="number" name="paid" required placeholder="1000"></div>' +
     '<div class="f-group"><label>' + (isWorker ? 'Advance Reason / Note *' : 'Note') + '</label><input name="note" ' + (isWorker ? 'required' : '') + ' placeholder="' + (isWorker ? 'e.g. Kharcha, Material, Hafta' : 'Installment / Cash') + '"></div>';
+  $("formModal").classList.remove("hidden");
+}
+
+function openEditSubEntryForm(listName, personId, entryId) {
+  var p = (state.khata[listName] || []).find(function(x) { return x.id === personId; });
+  var e = p && (p.entries || []).find(function(x) { return x.id === entryId; });
+  if (!p || !e) return;
+  activeFormType = "khata_edit_sub_entry"; activeTargetListName = listName; editingRecordId = personId; editingSubEntryId = entryId;
+  var isBill = e.type === "bill" || Number(e.bill) > 0;
+  $("formModalTitle").textContent = "Edit Entry"; $("vaultFormSubmitBtn").textContent = "Update Entry";
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Date *</label><input type="date" name="date" value="' + esc(e.date || todayISO()) + '"></div>' +
+    '<div class="f-group"><label>Item / Reason / Note</label><input name="item" value="' + esc(e.item || e.note || "") + '"></div>' +
+    (isBill
+      ? ('<div class="f-group"><label>Bill / Fee Amount (₹)</label><input type="number" name="bill" value="' + esc(e.bill || 0) + '"></div>' +
+         '<div class="f-group"><label>Cash Paid / Advance (₹)</label><input type="number" name="paid" value="' + esc(e.paid || 0) + '"></div>')
+      : ('<div class="f-group"><label>Amount (₹)</label><input type="number" name="paid" value="' + esc(e.paid != null ? e.paid : e.amount || 0) + '"></div>')
+    );
+  $("formModal").classList.remove("hidden");
+}
+
+function openEditAccountForm(listName, id) {
+  var item = (state.khata[listName] || []).find(function(x) { return x.id === id; });
+  if (!item) return;
+  activeFormType = "khata_edit_account"; activeTargetListName = listName; editingRecordId = id;
+  var curName = item.studentName || item.accountHolder || item.name || "";
+  $("formModalTitle").textContent = "Edit Account Details"; $("vaultFormSubmitBtn").textContent = "Update";
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group"><label>Name *</label><input name="name" required value="' + esc(curName) + '"></div>' +
+    '<div class="f-group"><label>Phone</label>' + phoneInputRowHtml("edCode", "edPhone", item.phone || "") + '</div>';
   $("formModal").classList.remove("hidden");
 }
 
@@ -1336,10 +1901,32 @@ function openBioForm() {
     '<div class="f-group"><label>Email</label><input name="email" value="' + esc(state.bio.email || "") + '"></div>';
   $("formModal").classList.remove("hidden");
 }
-function openVaultForm(type) {
+
+function openVaultForm(type, id) {
   activeFormType = type;
-  $("formModalTitle").textContent = "Add " + type.toUpperCase(); $("vaultFormSubmitBtn").textContent = "Save";
-  $("vaultFormFields").innerHTML = '<div class="f-group"><label>Title *</label><input name="bankName" required></div><div class="f-group"><label>Details</label><input name="accountNumber"></div>';
+  editingRecordId = id || null;
+  var old = id ? (state.vault[type] || []).find(function(x) { return x.id === id; }) : null;
+  if (type === "bank") {
+    $("formModalTitle").textContent = old ? "Edit Bank Details" : "Add Bank Details";
+    $("vaultFormSubmitBtn").textContent = "Save";
+    $("vaultFormFields").innerHTML =
+      '<div class="f-group"><label>Bank Holder Name *</label><input name="holderName" required placeholder="Enter Bank Holder Name" value="' + esc(old ? old.holderName || "" : "") + '"></div>' +
+      '<div class="f-group"><label>Bank Name *</label><input name="bankName" required placeholder="Enter Bank Name" value="' + esc(old ? old.bankName || "" : "") + '"></div>' +
+      '<div class="f-group"><label>Account Number / IBAN Number *</label><input name="accountNumber" required placeholder="Enter Account or IBAN Number" value="' + esc(old ? old.accountNumber || "" : "") + '"></div>' +
+      '<div class="f-group"><label>IFSC Code</label><input name="ifsc" placeholder="Enter IFSC Code" value="' + esc(old ? old.ifsc || "" : "") + '"></div>' +
+      '<div class="f-group"><label>Branch Code</label><input name="branchCode" placeholder="Enter Branch Code" value="' + esc(old ? old.branchCode || "" : "") + '"></div>' +
+      '<div class="f-group"><label>Details</label><textarea name="details" rows="2" placeholder="Additional bank details...">' + esc(old ? old.details || "" : "") + '</textarea></div>';
+  } else {
+    $("formModalTitle").textContent = old ? "Edit Username & Password" : "Add Username & Password";
+    $("vaultFormSubmitBtn").textContent = "Save";
+    $("vaultFormFields").innerHTML =
+      '<div class="f-group"><label>Auth User Name</label><input name="authUserName" placeholder="Enter Authorized User Name" value="' + esc(old ? old.authUserName || "" : "") + '"></div>' +
+      '<div class="f-group"><label>Website Name / App Name *</label><input name="siteOrAppName" required placeholder="Enter Website or App Name" value="' + esc(old ? old.siteOrAppName || "" : "") + '"></div>' +
+      '<div class="f-group"><label>Username *</label><input name="username" required placeholder="Enter Username / Email / Mobile" value="' + esc(old ? old.username || "" : "") + '"></div>' +
+      '<div class="f-group"><label>Password *</label><input name="password" required placeholder="Enter Password" value="' + esc(old ? old.password || "" : "") + '"></div>' +
+      '<div class="f-group"><label>URL Link</label><input name="urlLink" placeholder="https://..." value="' + esc(old ? old.urlLink || "" : "") + '"></div>' +
+      '<div class="f-group"><label>Details</label><textarea name="details" rows="2" placeholder="Additional notes or details...">' + esc(old ? old.details || "" : "") + '</textarea></div>';
+  }
   $("formModal").classList.remove("hidden");
 }
 
@@ -1356,6 +1943,31 @@ function saveVaultRecord(e) {
     var cobj = (k[activeTargetListName] || []).find(function(x){return x.id===editingRecordId;});
     var pAmt = parseFloat(fd.get("paid"));
     if (cobj && pAmt > 0) { cobj.entries = cobj.entries || []; cobj.entries.push({ id: "uc_"+Date.now(), type:"payment", date: fd.get("date")||todayISO(), item: fd.get("note")||(activeTargetListName==="workers"?"Advance Given":"Cash Received"), bill: 0, paid: pAmt }); saveState(); closeModal("formModal"); renderHome(); }
+    return;
+  }
+  if (activeFormType === "khata_edit_sub_entry") {
+    var p = (k[activeTargetListName] || []).find(function(x){return x.id===editingRecordId;});
+    var sub = p && (p.entries || []).find(function(x){return x.id===editingSubEntryId;});
+    if (sub) {
+      sub.date = fd.get("date") || sub.date;
+      sub.item = String(fd.get("item") || "").trim();
+      sub.note = sub.item;
+      if (fd.get("bill") != null) sub.bill = parseFloat(fd.get("bill")) || 0;
+      if (fd.get("paid") != null) { sub.paid = parseFloat(fd.get("paid")) || 0; sub.amount = sub.paid; }
+      saveState(); closeModal("formModal"); renderHome();
+    }
+    return;
+  }
+  if (activeFormType === "khata_edit_account") {
+    var accObj = (k[activeTargetListName] || []).find(function(x){return x.id===editingRecordId;});
+    if (accObj) {
+      var nVal = String(fd.get("name") || "").trim();
+      if ("studentName" in accObj) accObj.studentName = nVal;
+      else if ("accountHolder" in accObj) accObj.accountHolder = nVal;
+      else accObj.name = nVal;
+      accObj.phone = combinePhoneInput(fd, "edCode", "edPhone");
+      saveState(); closeModal("formModal"); renderHome();
+    }
     return;
   }
   if (activeFormType === "khata_org_name") { k.orgName = String(fd.get("orgName")||"").trim(); saveState(); closeModal("formModal"); renderHome(); return; }
@@ -1378,9 +1990,39 @@ function saveVaultRecord(e) {
     state.bio.email = String(fd.get("email")||"").trim();
     saveState(); $("greetingNameDisplay").textContent = getActiveUserName(); closeModal("formModal"); renderHome(); return;
   }
+
   state.vault[activeFormType] = state.vault[activeFormType] || [];
-  state.vault[activeFormType].unshift({ id:"v_"+Date.now(), bankName:String(fd.get("bankName")||"").trim(), accountNumber:String(fd.get("accountNumber")||"").trim() });
+  var recObj;
+  if (activeFormType === "bank") {
+    recObj = {
+      id: editingRecordId || ("bnk_" + Date.now()),
+      holderName: String(fd.get("holderName") || "").trim(),
+      bankName: String(fd.get("bankName") || "").trim(),
+      accountNumber: String(fd.get("accountNumber") || "").trim(),
+      ifsc: String(fd.get("ifsc") || "").trim(),
+      branchCode: String(fd.get("branchCode") || "").trim(),
+      details: String(fd.get("details") || "").trim()
+    };
+  } else {
+    recObj = {
+      id: editingRecordId || ("pas_" + Date.now()),
+      authUserName: String(fd.get("authUserName") || "").trim(),
+      siteOrAppName: String(fd.get("siteOrAppName") || "").trim(),
+      username: String(fd.get("username") || "").trim(),
+      password: String(fd.get("password") || "").trim(),
+      urlLink: String(fd.get("urlLink") || "").trim(),
+      details: String(fd.get("details") || "").trim()
+    };
+  }
+
+  if (editingRecordId) {
+    var idx = state.vault[activeFormType].findIndex(function(x) { return x.id === editingRecordId; });
+    if (idx !== -1) state.vault[activeFormType][idx] = recObj;
+  } else {
+    state.vault[activeFormType].unshift(recObj);
+  }
   saveState(); closeModal("formModal"); renderHome();
+  showToast("Saved!");
 }
 
 function deleteKhataPerson(listName, id, backView) { state.khata[listName] = (state.khata[listName]||[]).filter(function(x){return x.id!==id;}); saveState(); openHomeSection(backView); }
