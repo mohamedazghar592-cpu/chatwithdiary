@@ -3,27 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#070c1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ChatWithDiary">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>ChatWithDiary — Smart Khata & Digital Vault</title>
 <style>
 :root {
-  --bg: #0b1220;
-  --panel: #111a2e;
-  --card: #16223b;
-  --card-2: #1c2b4a;
-  --ink: #f1f5f9;
+  --bg: #060b19;
+  --panel: #0e172c;
+  --card: #13203d;
+  --card-2: #192b52;
+  --ink: #f8fafc;
   --muted: #94a3b8;
-  --line: #243454;
+  --line: #243963;
   --accent: #10b981;
-  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-soft: rgba(16, 185, 129, 0.15);
   --worker: #14b8a6;
   --customer: #f59e0b;
   --school: #a78bfa;
   --bank: #38bdf8;
   --custom: #f472b6;
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -37,7 +40,7 @@ button { cursor: pointer; border: none; background: none; }
 
 .lock-screen {
   position: fixed; inset: 0; z-index: 9999;
-  background: linear-gradient(160deg, #070d18 0%, #101b33 100%);
+  background: linear-gradient(160deg, #050914 0%, #0e1a36 100%);
   display: none; flex-direction: column; align-items: center; justify-content: center;
   padding: 16px; text-align: center; overflow-y: auto;
 }
@@ -92,40 +95,134 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .app-shell { display: flex; flex-direction: column; height: 100dvh; width: 100%; overflow: hidden; background: var(--bg); }
-.home-hub { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden; background: radial-gradient(circle at top right, #132240 0%, var(--bg) 58%); }
-.home-topbar { padding: 12px 15px; background: rgba(17, 26, 46, 0.95); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
-.home-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.home-brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
-.home-brand h1 span { color: var(--accent); }
-.home-sub { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-top: 2px; }
-.offline-pill { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.3); white-space: nowrap; }
-.home-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.top-icon-btn { padding: 7px 10px; border-radius: 9px; background: var(--card); border: 1px solid var(--line); font-size: 11.5px; font-weight: 600; }
+.home-hub {
+  display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.18) 0%, transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+    var(--bg);
+}
 
-.home-search-wrap { padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(17, 26, 46, 0.6); flex-shrink: 0; }
-.home-search-wrap input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px; font-size: 12.5px; outline: none; }
+/* MODERN TOP BAR WITH MENU (3 LINES), PROFILE ICON & NOTIFICATION ICON */
+.home-topbar {
+  padding: 11px 14px;
+  background: rgba(11, 19, 38, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.menu-3line-btn {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: rgba(25, 43, 82, 0.85);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  flex-shrink: 0;
+}
+.menu-3line-btn span { width: 16px; height: 2px; border-radius: 2px; background: #e2e8f0; display: block; }
+
+.brand-badge-box {
+  width: 36px; height: 36px; border-radius: 11px;
+  background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+  display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+}
+.home-brand h1 { margin: 0; font-size: 15.5px; font-weight: 850; letter-spacing: -0.2px; }
+.home-brand h1 span { color: #38bdf8; }
+.home-sub { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+.offline-pill { font-size: 9px; font-weight: 800; padding: 1.5px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.35); white-space: nowrap; }
+
+.topbar-right { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+.header-avatar-wrap {
+  position: relative; width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid #22c55e; overflow: hidden; background: #1e293b;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.header-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.header-avatar-fallback { font-size: 14px; font-weight: 800; color: #fff; }
+.avatar-online-dot {
+  position: absolute; right: 1px; bottom: 1px; width: 9px; height: 9px;
+  border-radius: 50%; background: #22c55e; border: 1.5px solid #0b1326;
+}
+
+.notif-bell-btn {
+  position: relative; width: 38px; height: 38px; border-radius: 50%;
+  background: rgba(25, 43, 82, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+  display: grid; place-items: center; font-size: 17px; flex-shrink: 0;
+}
+.notif-badge {
+  position: absolute; top: -2px; right: -2px; min-width: 17px; height: 17px;
+  border-radius: 999px; background: #ef4444; color: #fff; font-size: 10px;
+  font-weight: 800; display: grid; place-items: center; padding: 0 4px;
+}
+
+.home-search-wrap { padding: 10px 14px; border-bottom: 1px solid rgba(56, 189, 248, 0.16); background: rgba(14, 23, 44, 0.65); flex-shrink: 0; }
+.home-search-wrap input {
+  width: 100%; background: rgba(11, 20, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px;
+  padding: 10px 14px; font-size: 12.5px; outline: none;
+}
 .home-search-wrap input:focus { border-color: var(--accent); }
 
-.home-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 14px 18px; display: flex; flex-direction: column; gap: 11px; }
+.home-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 12px; }
 
-.cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* VIBRANT MODERN DASHBOARD CARDS */
+.cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .smart-card {
-  background: var(--card); border: 1px solid var(--line); border-radius: 15px; padding: 12px;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 9px; min-width: 0; transition: 0.15s;
+  background: linear-gradient(155deg, rgba(25, 43, 82, 0.92) 0%, rgba(13, 22, 45, 0.96) 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  border-radius: 18px; padding: 14px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  min-width: 0; transition: 0.16s; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
 }
-.smart-card:hover { border-color: rgba(16, 185, 129, 0.45); }
-.smart-card.featured-khata { background: linear-gradient(145deg, rgba(16, 185, 129, 0.16) 0%, var(--card) 70%); border-color: rgba(16, 185, 129, 0.42); }
-.smart-card.featured-mykhata { background: linear-gradient(145deg, rgba(56, 189, 248, 0.15) 0%, var(--card) 70%); border-color: rgba(56, 189, 248, 0.38); }
+.smart-card:hover { transform: translateY(-1px); border-color: #38bdf8; }
+.smart-card.card-smartkhata {
+  background: linear-gradient(145deg, rgba(2, 132, 199, 0.42) 0%, rgba(15, 23, 42, 0.95) 85%);
+  border-color: rgba(56, 189, 248, 0.65);
+}
+.smart-card.card-mykhata {
+  background: linear-gradient(145deg, rgba(147, 51, 234, 0.42) 0%, rgba(15, 23, 42, 0.95) 85%);
+  border-color: rgba(192, 132, 252, 0.65);
+}
+.smart-card.card-mybio {
+  background: linear-gradient(145deg, rgba(5, 150, 105, 0.42) 0%, rgba(15, 23, 42, 0.95) 85%);
+  border-color: rgba(52, 211, 153, 0.65);
+}
+.smart-card.card-bank {
+  background: linear-gradient(145deg, rgba(217, 119, 6, 0.42) 0%, rgba(15, 23, 42, 0.95) 85%);
+  border-color: rgba(251, 191, 36, 0.65);
+}
+.smart-card.card-pass {
+  background: linear-gradient(145deg, rgba(79, 70, 229, 0.44) 0%, rgba(15, 23, 42, 0.95) 85%);
+  border-color: rgba(129, 140, 248, 0.65);
+}
+
 .smart-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; cursor: pointer; }
-.smart-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); border: 1px solid rgba(16, 185, 129, 0.25); display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
-.smart-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--accent); border: 1px solid var(--line); white-space: nowrap; }
+.smart-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16);
+  display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+}
+.smart-pill {
+  font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  background: rgba(6, 11, 25, 0.68); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.15);
+  white-space: nowrap;
+}
 .smart-card-body { cursor: pointer; min-width: 0; }
-.smart-card-body strong { display: block; font-size: 13.5px; font-weight: 750; color: #fff; }
-.smart-card-body span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.smart-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 7px; border-top: 1px solid var(--line); }
-.smart-open-txt { font-size: 10.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
-.smart-add-btn { padding: 4px 8px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 10.5px; font-weight: 700; white-space: nowrap; }
-.smart-add-btn:hover { background: var(--accent); color: #052e16; }
+.smart-card-body strong { display: block; font-size: 15px; font-weight: 800; color: #fff; }
+.smart-card-body span { display: block; font-size: 11.5px; color: #cbd5e1; margin-top: 3px; line-height: 1.35; }
+.smart-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.smart-open-txt { font-size: 11.5px; font-weight: 700; color: #e2e8f0; cursor: pointer; }
+.smart-add-btn {
+  padding: 5px 10px; border-radius: 9px; background: rgba(255, 255, 255, 0.14);
+  color: #fff; border: 1px solid rgba(255, 255, 255, 0.24); font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.smart-add-btn:hover { background: var(--accent); color: #052e16; border-color: var(--accent); }
 
 .subview-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .back-vault-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--accent); }
@@ -148,51 +245,24 @@ button { cursor: pointer; border: none; background: none; }
 .group-chip.active { background: var(--accent); border-color: var(--accent); color: #052e16; font-weight: 800; }
 .group-chip.add-grp { border-style: dashed; color: var(--accent); }
 
-.clean-vault-card { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
+.clean-vault-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 13px; display: flex; flex-direction: column; gap: 7px; }
 .cvc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.cvc-top strong { font-size: 13.5px; color: #fff; }
+.cvc-top strong { font-size: 14px; color: #fff; }
 .cvc-badge { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
 .cvc-sub { font-size: 11.5px; color: var(--muted); line-height: 1.45; word-break: break-word; }
-.cvc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; padding-top: 7px; border-top: 1px solid var(--line); }
+.cvc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--line); }
 .mini-btn { font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 7px; background: var(--card-2); color: var(--ink); border: 1px solid var(--line); }
 .mini-btn.green { background: var(--accent); color: #052e16; font-weight: 700; border-color: var(--accent); }
 .mini-btn.share { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); font-weight: 700; }
 .mini-btn.red { color: #f87171; }
 
-.inside-entry-box {
-  margin-top: 6px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.inside-entry-row {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 7px 9px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-}
+.inside-entry-box { margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 6px; }
+.inside-entry-row { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; }
 .inside-entry-row small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 2px; }
 .inside-entry-btns { display: flex; gap: 4px; flex-shrink: 0; }
 
-.master-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-top: 4px;
-}
-.master-stat-box {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 8px 10px;
-}
+.master-stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
+.master-stat-box { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
 .master-stat-box span { display: block; font-size: 10.5px; color: var(--muted); }
 .master-stat-box strong { display: block; font-size: 14px; color: #fff; margin-top: 2px; }
 
@@ -206,16 +276,37 @@ button { cursor: pointer; border: none; background: none; }
 input:checked + .slider { background-color: var(--accent); }
 input:checked + .slider:before { transform: translateX(19px); }
 
-.bio-id-card { background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%); color: #0f172a; border-radius: 15px; padding: 14px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28); border: 1px solid #cbd5e1; }
-.bio-id-card h4 { margin: 0 0 6px; font-size: 16px; color: #0f172a; }
-.bio-id-card p { margin: 3px 0; font-size: 12.5px; color: #334155; }
+/* MYBIO CARD & PHOTO FIT */
+.bio-id-card {
+  background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+  color: #0f172a; border-radius: 16px; padding: 15px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32); border: 1px solid #cbd5e1;
+}
+.bio-head-flex { display: flex; align-items: center; gap: 12px; padding-bottom: 11px; border-bottom: 1px solid #cbd5e1; }
+.bio-photo-fit {
+  width: 66px; height: 66px; border-radius: 50%; object-fit: cover; object-position: center;
+  border: 2.5px solid #0f766e; background: #0f766e; color: #fff;
+  display: grid; place-items: center; font-size: 22px; font-weight: 800; flex-shrink: 0;
+}
+.bio-head-flex h4 { margin: 0; font-size: 16px; font-weight: 800; color: #0f172a; }
+.bio-head-flex p { margin: 2px 0 0; font-size: 12px; color: #334155; }
+.bio-details-list { margin-top: 10px; display: grid; gap: 6px; font-size: 12px; color: #1e293b; }
 
-.home-footer { padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--panel); flex-shrink: 0; }
-.home-footer button { padding: 8px 4px; border-radius: 9px; background: var(--card); border: 1px solid var(--line); font-size: 10.5px; font-weight: 600; color: var(--ink); text-align: center; }
+.photo-preview-box {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+}
+.photo-preview-img {
+  width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: center;
+  border: 2px solid var(--accent); flex-shrink: 0;
+}
+
+.home-footer { padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: rgba(11, 19, 38, 0.95); flex-shrink: 0; }
+.home-footer button { padding: 8px 4px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 10.5px; font-weight: 600; color: var(--ink); text-align: center; }
 
 .modal-bg { position: fixed; inset: 0; background: rgba(5, 10, 20, 0.84); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 12px 12px calc(18px + env(safe-area-inset-bottom)); }
 .modal-bg.hidden { display: none !important; }
-.modal-box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; width: min(470px, 100%); max-height: 82dvh; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow); }
+.modal-box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; width: min(470px, 100%); max-height: 84dvh; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow); }
 .modal-head { padding: 13px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
 .modal-head h3 { margin: 0; font-size: 15px; }
 .modal-form { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
@@ -225,6 +316,13 @@ input:checked + .slider:before { transform: translateX(19px); }
 .f-group { display: flex; flex-direction: column; gap: 4px; }
 .f-group label { font-size: 11px; font-weight: 700; color: var(--muted); }
 .f-group input, .f-group textarea, .f-group select { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; font-size: 13px; outline: none; width: 100%; }
+.menu-item-btn {
+  width: 100%; text-align: left; padding: 11px 12px; border-radius: 11px;
+  background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.menu-item-btn:hover { border-color: var(--accent); }
+
 .btn-primary { background: var(--accent); color: #052e16; font-weight: 700; padding: 9px 16px; border-radius: 9px; font-size: 12.5px; }
 .btn-danger { background: #dc2626; color: #fff; font-weight: 700; padding: 10px 14px; border-radius: 9px; font-size: 12.5px; }
 .btn-sec { background: var(--card-2); border: 1px solid var(--line); color: var(--ink); font-weight: 600; padding: 9px 13px; border-radius: 9px; font-size: 12.5px; }
@@ -321,18 +419,30 @@ input:checked + .slider:before { transform: translateX(19px); }
 <div class="app-shell" id="appShell">
   <section class="home-hub" id="homeHub">
     <header class="home-topbar">
-      <div class="home-brand">
-        <div>
+      <div class="topbar-left">
+        <button type="button" class="menu-3line-btn" onclick="openAppMenuModal()" title="Menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="brand-badge-box">📒</div>
+        <div class="home-brand">
           <h1>Chat<span>With</span>Diary</h1>
           <div class="home-sub">
-            <span id="greetingNameDisplay">User</span>
-            <button type="button" onclick="editUserName()" style="color:#10b981;font-size:11px;">✎</button>
+            <span id="greetingNameDisplay">Secure • Smart • Easy</span>
             <span class="offline-pill" id="cloudLivePill">OFFLINE</span>
           </div>
         </div>
       </div>
-      <div class="home-top-actions">
-        <button type="button" class="top-icon-btn" onclick="logoutApp()" style="color:#f87171;border-color:rgba(248,113,113,0.35);">🚪 Logout</button>
+
+      <div class="topbar-right">
+        <div class="header-avatar-wrap" onclick="openHomeSection('bio')" title="MyBio Profile" style="cursor:pointer;">
+          <img id="topProfileImg" style="display:none;" alt="Profile">
+          <span class="header-avatar-fallback" id="topProfileFallback">U</span>
+          <span class="avatar-online-dot"></span>
+        </div>
+        <button type="button" class="notif-bell-btn" onclick="openNotificationsModal()" title="Notifications">
+          🔔
+          <span class="notif-badge" id="notifCountBadge">2</span>
+        </button>
       </div>
     </header>
 
@@ -366,6 +476,35 @@ input:checked + .slider:before { transform: translateX(19px); }
   </div>
 </div>
 
+<div class="modal-bg hidden" id="appMenuModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>ChatWithDiary Menu</h3>
+      <button type="button" onclick="closeModal('appMenuModal')" style="font-size:18px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <button type="button" class="menu-item-btn" onclick="closeModal('appMenuModal');openHomeSection('bio');"><span>👤 MyBio & Profile Photo</span><span>→</span></button>
+      <button type="button" class="menu-item-btn" onclick="closeModal('appMenuModal');openSettingsModal();"><span>⚙️ Settings</span><span>→</span></button>
+      <button type="button" class="menu-item-btn" onclick="closeModal('appMenuModal');openGeneralInfoModal();"><span>📋 General</span><span>→</span></button>
+      <button type="button" class="menu-item-btn" onclick="closeModal('appMenuModal');openPrivacyModal();"><span>📜 Privacy Policy</span><span>→</span></button>
+      <button type="button" class="menu-item-btn" style="border-color:rgba(248,113,113,0.45);color:#f87171;" onclick="closeModal('appMenuModal');logoutApp();"><span>🚪 Logout</span><span>→</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg hidden" id="infoModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="infoModalTitle">Info</h3>
+      <button type="button" onclick="closeModal('infoModal')" style="font-size:18px;">✕</button>
+    </div>
+    <div class="modal-body" id="infoModalBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn-sec" onclick="closeModal('infoModal')">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg hidden" id="backupModal">
   <div class="modal-box">
     <div class="modal-head">
@@ -388,8 +527,8 @@ input:checked + .slider:before { transform: translateX(19px); }
     </div>
     <div class="modal-body">
       <div class="policy-block">
-        <h4>Phone-to-Phone Sync & Privacy</h4>
-        Data sirf usi mobile number ke saath sync hota hai jiske liye entry banayi gayi hai aur Live Sync ON hai. Third-party users ko kisi aur ka data nahi dikhta.
+        <h4>Data Privacy & Play Store Compliance</h4>
+        Aapka personal profile, khata, bank aur credential data aapke device aur aapke phone-linked live sync ke mutabik handle hota hai. Bina permission ke third-party users ko kisi aur ka data nahi dikhta.
       </div>
       <div class="policy-block" style="border-color:rgba(239,68,68,0.45);">
         <h4 style="color:#f87171;">Delete Account & Local Data</h4>
@@ -405,6 +544,9 @@ input:checked + .slider:before { transform: translateX(19px); }
 <div class="toast" id="toast"></div>
 
 <script>
+// Jab future mein Play Store link ya APK/App link mile, bas yahan update karein:
+var APP_DOWNLOAD_LINK = "https://chatwithdiary.vercel.app";
+
 function $(id) { return document.getElementById(id); }
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
@@ -449,7 +591,19 @@ function getDefaultState() {
     registeredMobile: "",
     registeredEmail: "",
     lock: { enabled: false, type: "pin", secret: "" },
-    bio: { photo: "", userName: "", userProfile: "", education: "", address: "", contactNumber: "", email: "" },
+    bio: {
+      photo: "",
+      userName: "",
+      userProfile: "",
+      education: "",
+      country: "India",
+      stateRegion: "",
+      cityDistrict: "",
+      streetAddress: "",
+      address: "",
+      contactNumber: "",
+      email: ""
+    },
     vault: { bank: [], pass: [] },
     khata: getDefaultKhata()
   };
@@ -472,9 +626,27 @@ try {
   }
 } catch (e) {}
 
+function syncTopHeaderProfile() {
+  var imgEl = $("topProfileImg");
+  var fbEl = $("topProfileFallback");
+  var name = getActiveUserName();
+  if (fbEl) fbEl.textContent = (name && name.charAt(0).toUpperCase()) || "U";
+  if (imgEl) {
+    if (state.bio && state.bio.photo) {
+      imgEl.src = state.bio.photo;
+      imgEl.style.display = "block";
+      if (fbEl) fbEl.style.display = "none";
+    } else {
+      imgEl.style.display = "none";
+      if (fbEl) fbEl.style.display = "grid";
+    }
+  }
+}
+
 function saveState() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify(state));
+    syncTopHeaderProfile();
     try { pushLiveKhataToCloud(); } catch (e) {}
   } catch (e) {
     showToast("Storage full!");
@@ -524,7 +696,17 @@ function combinePhoneInput(fd, codeName, numName) {
   return (c ? (c + " ") : "") + n;
 }
 
-/* ================= CLEAN SMART CARD COPY & SHARE ================= */
+function getFormattedFullAddress() {
+  var parts = [];
+  if (state.bio.streetAddress) parts.push(state.bio.streetAddress);
+  if (state.bio.cityDistrict) parts.push(state.bio.cityDistrict);
+  if (state.bio.stateRegion) parts.push(state.bio.stateRegion);
+  if (state.bio.country) parts.push(state.bio.country);
+  if (!parts.length && state.bio.address) return state.bio.address;
+  return parts.join(", ");
+}
+
+/* ================= COPY & SHARE WITH APP LINK ================= */
 var lastFormattedShareText = "";
 
 function buildSmartCardShareText(cfg) {
@@ -565,15 +747,17 @@ function buildSmartCardShareText(cfg) {
   }
 
   lines.push("━━━━━━━━━━━━━━━━━━━━");
+  if (cfg.includeAppLink !== false) {
+    lines.push("📲 Live khata dekhne ke liye ChatWithDiary app/link open ya download karein:");
+    lines.push(APP_DOWNLOAD_LINK);
+    lines.push("━━━━━━━━━━━━━━━━━━━━");
+  }
   lines.push("— ChatWithDiary");
   return lines.join("\n");
 }
 
 function buildVaultItemSmartCard(type, item) {
-  var lines = [
-    "📒 ChatWithDiary",
-    "━━━━━━━━━━━━━━━━━━━━"
-  ];
+  var lines = ["📒 ChatWithDiary", "━━━━━━━━━━━━━━━━━━━━"];
   if (type === "bank") {
     lines.push("🏦 Bank Details");
     if (item.holderName) lines.push("👤 Holder: " + item.holderName);
@@ -591,8 +775,7 @@ function buildVaultItemSmartCard(type, item) {
     if (item.urlLink) lines.push("🔗 URL Link: " + item.urlLink);
     if (item.details) lines.push("📝 Details: " + item.details);
   }
-  lines.push("━━━━━━━━━━━━━━━━━━━━");
-  lines.push("— ChatWithDiary");
+  lines.push("━━━━━━━━━━━━━━━━━━━━", "— ChatWithDiary");
   return lines.join("\n");
 }
 
@@ -600,38 +783,23 @@ function copyTextDirect(txt) {
   if (!txt) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(function() {
-      showToast("Smart Card copied!");
-    }).catch(function() {
-      fallbackCopyText(txt);
-    });
+      showToast("Copied with ChatWithDiary!");
+    }).catch(function() { fallbackCopyText(txt); });
   } else {
     fallbackCopyText(txt);
   }
 }
-
 function fallbackCopyText(txt) {
   var ta = document.createElement("textarea");
-  ta.value = txt;
-  ta.style.position = "fixed";
-  ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.select();
-  try {
-    document.execCommand("copy");
-    showToast("Smart Card copied!");
-  } catch (e) {
-    showToast("Copy failed");
-  }
+  ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast("Copied with ChatWithDiary!"); } catch (e) { showToast("Copy failed"); }
   document.body.removeChild(ta);
 }
-
 function shareTextDirect(txt, phone) {
   if (!txt) return;
   if (navigator.share) {
-    navigator.share({
-      title: "ChatWithDiary",
-      text: txt
-    }).catch(function() {});
+    navigator.share({ title: "ChatWithDiary", text: txt }).catch(function() {});
     return;
   }
   var cleanPhone = String(phone || "").replace(/\D/g, "");
@@ -641,20 +809,12 @@ function shareTextDirect(txt, phone) {
     : ("https://wa.me/?text=" + enc);
   window.open(url, "_blank");
 }
-
-function copyLastSmartCard() {
-  copyTextDirect(lastFormattedShareText);
-}
-
-function shareLastSmartCard(phone) {
-  shareTextDirect(lastFormattedShareText, phone);
-}
-
+function copyLastSmartCard() { copyTextDirect(lastFormattedShareText); }
+function shareLastSmartCard(phone) { shareTextDirect(lastFormattedShareText, phone); }
 function copyVaultRecordCard(type, id) {
   var it = (state.vault[type] || []).find(function(x) { return x.id === id; });
   if (it) copyTextDirect(buildVaultItemSmartCard(type, it));
 }
-
 function shareVaultRecordCard(type, id) {
   var it = (state.vault[type] || []).find(function(x) { return x.id === id; });
   if (it) shareTextDirect(buildVaultItemSmartCard(type, it), "");
@@ -682,15 +842,10 @@ function initFirebaseSync() {
       if ($("cloudLivePill")) $("cloudLivePill").textContent = "LIVE";
       pushLiveKhataToCloud();
       watchIncomingLiveKhata();
-    }).catch(function(err) {
-      console.warn("Firebase auth issue:", err);
-    });
-  } catch (e) {
-    console.warn("Firebase init issue:", e);
-  }
+    }).catch(function(err) { console.warn("Firebase auth issue:", err); });
+  } catch (e) { console.warn("Firebase init issue:", e); }
 }
 
-/* ================= MASTER CALCULATION FOR ALL KHATAS ================= */
 function getWorkerStats(w) {
   var totalAdvance = 0, totalWorkBill = 0, advCount = 0, lastDate = "";
   (w.entries || []).forEach(function(e) {
@@ -706,15 +861,9 @@ function getWorkerStats(w) {
       if (a > 0) advCount++;
     }
   });
-  return {
-    totalAdvance: totalAdvance,
-    totalWorkBill: totalWorkBill,
-    balance: totalWorkBill - totalAdvance,
-    installmentCount: advCount,
-    lastDate: lastDate
-  };
+  return { totalAdvance: totalAdvance, totalWorkBill: totalWorkBill, balance: totalWorkBill - totalAdvance, installmentCount: advCount, lastDate: lastDate };
 }
-
+function getWorkerTotal(w) { return getWorkerStats(w).totalAdvance; }
 function getCustomerStats(c) {
   var totalBill = 0, totalPaid = 0, payCount = 0, lastDate = "";
   (c.entries || []).forEach(function(e) {
@@ -724,15 +873,8 @@ function getCustomerStats(c) {
     totalPaid += p;
     if (p > 0) payCount++;
   });
-  return {
-    totalBill: totalBill,
-    totalPaid: totalPaid,
-    balance: totalBill - totalPaid,
-    installmentCount: payCount,
-    lastDate: lastDate
-  };
+  return { totalBill: totalBill, totalPaid: totalPaid, balance: totalBill - totalPaid, installmentCount: payCount, lastDate: lastDate };
 }
-
 function getStudentStats(s) {
   var baseFee = Number(s.totalFee) || 0, additionalFees = 0, paid = 0, payCount = 0, lastDate = "";
   (s.entries || []).forEach(function(e) {
@@ -749,17 +891,8 @@ function getStudentStats(s) {
     }
   });
   var totalFee = baseFee + additionalFees;
-  return {
-    baseFee: baseFee,
-    additionalFees: additionalFees,
-    totalFee: totalFee,
-    paid: paid,
-    balance: Math.max(0, totalFee - paid),
-    installmentCount: payCount,
-    lastDate: lastDate
-  };
+  return { baseFee: baseFee, additionalFees: additionalFees, totalFee: totalFee, paid: paid, balance: Math.max(0, totalFee - paid), installmentCount: payCount, lastDate: lastDate };
 }
-
 function getBankStats(b) {
   var baseLoan = Number(b.totalLoan) || 0, extraBills = 0, paid = 0, payCount = 0, lastDate = "";
   (b.entries || []).forEach(function(e) {
@@ -776,24 +909,15 @@ function getBankStats(b) {
     }
   });
   var totalLoan = baseLoan + extraBills;
-  return {
-    totalLoan: totalLoan,
-    additionalFees: extraBills,
-    paid: paid,
-    balance: Math.max(0, totalLoan - paid),
-    installmentCount: payCount,
-    lastDate: lastDate
-  };
+  return { totalLoan: totalLoan, additionalFees: extraBills, paid: paid, balance: Math.max(0, totalLoan - paid), installmentCount: payCount, lastDate: lastDate };
 }
-
 function getCustomAccStats(acc) {
   var totalBill = 0, additionalBills = 0, totalPaid = 0, payCount = 0, lastDate = "";
   (acc.entries || []).forEach(function(e) {
     if (e.date) lastDate = e.date;
     if (e.type === "bill") {
       var bAmt = Number(e.bill) || 0;
-      totalBill += bAmt;
-      additionalBills += bAmt;
+      totalBill += bAmt; additionalBills += bAmt;
       var p = Number(e.paid) || 0;
       totalPaid += p;
       if (p > 0) payCount++;
@@ -803,18 +927,10 @@ function getCustomAccStats(acc) {
       if (a > 0) payCount++;
     } else {
       var x = Number(e.amount) || 0;
-      totalBill += x;
-      additionalBills += x;
+      totalBill += x; additionalBills += x;
     }
   });
-  return {
-    totalBill: totalBill,
-    additionalFees: additionalBills,
-    totalPaid: totalPaid,
-    balance: totalBill - totalPaid,
-    installmentCount: payCount,
-    lastDate: lastDate
-  };
+  return { totalBill: totalBill, additionalFees: additionalBills, totalPaid: totalPaid, balance: totalBill - totalPaid, installmentCount: payCount, lastDate: lastDate };
 }
 
 function pushLiveKhataToCloud() {
@@ -830,23 +946,7 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_stu_" + s.id);
     if (s.liveSync) {
       var st = getStudentStats(s);
-      batch.set(ref, {
-        docId: senderPhone + "_stu_" + s.id,
-        kind: "student",
-        targetPhone: ph,
-        senderPhone: senderPhone,
-        orgName: s.orgName || senderOrg,
-        personName: s.studentName || "",
-        group: s.group || "",
-        totalBill: st.totalFee,
-        additionalFees: st.additionalFees,
-        totalPaid: st.paid,
-        balance: st.balance,
-        installmentCount: st.installmentCount,
-        lastDate: st.lastDate,
-        entries: s.entries || [],
-        updatedAt: Date.now()
-      }, { merge: true });
+      batch.set(ref, { docId: senderPhone + "_stu_" + s.id, kind: "student", targetPhone: ph, senderPhone: senderPhone, orgName: s.orgName || senderOrg, personName: s.studentName || "", group: s.group || "", totalBill: st.totalFee, additionalFees: st.additionalFees, totalPaid: st.paid, balance: st.balance, installmentCount: st.installmentCount, lastDate: st.lastDate, entries: s.entries || [], updatedAt: Date.now() }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -855,23 +955,7 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_cus_" + c.id);
     if (c.liveSync) {
       var cst = getCustomerStats(c);
-      batch.set(ref, {
-        docId: senderPhone + "_cus_" + c.id,
-        kind: "customer",
-        targetPhone: ph,
-        senderPhone: senderPhone,
-        orgName: c.orgName || senderOrg,
-        personName: c.name || "",
-        group: c.group || "",
-        totalBill: cst.totalBill,
-        additionalFees: cst.totalBill,
-        totalPaid: cst.totalPaid,
-        balance: cst.balance,
-        installmentCount: cst.installmentCount,
-        lastDate: cst.lastDate,
-        entries: c.entries || [],
-        updatedAt: Date.now()
-      }, { merge: true });
+      batch.set(ref, { docId: senderPhone + "_cus_" + c.id, kind: "customer", targetPhone: ph, senderPhone: senderPhone, orgName: c.orgName || senderOrg, personName: c.name || "", group: c.group || "", totalBill: cst.totalBill, additionalFees: cst.totalBill, totalPaid: cst.totalPaid, balance: cst.balance, installmentCount: cst.installmentCount, lastDate: cst.lastDate, entries: c.entries || [], updatedAt: Date.now() }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -880,23 +964,7 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_wrk_" + w.id);
     if (w.liveSync) {
       var wst = getWorkerStats(w);
-      batch.set(ref, {
-        docId: senderPhone + "_wrk_" + w.id,
-        kind: "worker",
-        targetPhone: ph,
-        senderPhone: senderPhone,
-        orgName: w.orgName || senderOrg,
-        personName: w.name || "",
-        group: w.group || "",
-        totalBill: wst.totalWorkBill,
-        additionalFees: wst.totalWorkBill,
-        totalPaid: wst.totalAdvance,
-        balance: wst.balance,
-        installmentCount: wst.installmentCount,
-        lastDate: wst.lastDate,
-        entries: w.entries || [],
-        updatedAt: Date.now()
-      }, { merge: true });
+      batch.set(ref, { docId: senderPhone + "_wrk_" + w.id, kind: "worker", targetPhone: ph, senderPhone: senderPhone, orgName: w.orgName || senderOrg, personName: w.name || "", group: w.group || "", totalBill: wst.totalWorkBill, additionalFees: wst.totalWorkBill, totalPaid: wst.totalAdvance, balance: wst.balance, installmentCount: wst.installmentCount, lastDate: wst.lastDate, entries: w.entries || [], updatedAt: Date.now() }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -905,23 +973,7 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_bnk_" + b.id);
     if (b.liveSync) {
       var bst = getBankStats(b);
-      batch.set(ref, {
-        docId: senderPhone + "_bnk_" + b.id,
-        kind: "bank",
-        targetPhone: ph,
-        senderPhone: senderPhone,
-        orgName: b.orgName || senderOrg,
-        personName: b.accountHolder || "",
-        group: b.loanTitle || b.group || "",
-        totalBill: bst.totalLoan,
-        additionalFees: bst.additionalFees,
-        totalPaid: bst.paid,
-        balance: bst.balance,
-        installmentCount: bst.installmentCount,
-        lastDate: bst.lastDate,
-        entries: b.entries || [],
-        updatedAt: Date.now()
-      }, { merge: true });
+      batch.set(ref, { docId: senderPhone + "_bnk_" + b.id, kind: "bank", targetPhone: ph, senderPhone: senderPhone, orgName: b.orgName || senderOrg, personName: b.accountHolder || "", group: b.loanTitle || b.group || "", totalBill: bst.totalLoan, additionalFees: bst.additionalFees, totalPaid: bst.paid, balance: bst.balance, installmentCount: bst.installmentCount, lastDate: bst.lastDate, entries: b.entries || [], updatedAt: Date.now() }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -931,23 +983,7 @@ function pushLiveKhataToCloud() {
     var ref = db.collection("live_khata_shares").doc(senderPhone + "_cst_" + ce.id);
     if (ce.liveSync !== false) {
       var cest = getCustomAccStats(ce);
-      batch.set(ref, {
-        docId: senderPhone + "_cst_" + ce.id,
-        kind: "custom",
-        targetPhone: ph,
-        senderPhone: senderPhone,
-        orgName: (ck && ck.title) || senderOrg,
-        personName: ce.name || "",
-        group: (ck && ck.title) || "",
-        totalBill: cest.totalBill,
-        additionalFees: cest.additionalFees,
-        totalPaid: cest.totalPaid,
-        balance: cest.balance,
-        installmentCount: cest.installmentCount,
-        lastDate: cest.lastDate,
-        entries: ce.entries || [],
-        updatedAt: Date.now()
-      }, { merge: true });
+      batch.set(ref, { docId: senderPhone + "_cst_" + ce.id, kind: "custom", targetPhone: ph, senderPhone: senderPhone, orgName: (ck && ck.title) || senderOrg, personName: ce.name || "", group: (ck && ck.title) || "", totalBill: cest.totalBill, additionalFees: cest.additionalFees, totalPaid: cest.totalPaid, balance: cest.balance, installmentCount: cest.installmentCount, lastDate: cest.lastDate, entries: ce.entries || [], updatedAt: Date.now() }, { merge: true });
     } else batch.delete(ref);
   });
 
@@ -965,6 +1001,7 @@ function watchIncomingLiveKhata() {
       if (data && normalizePhone(data.targetPhone) === myPhone) matched.push(data);
     });
     cloudSharedRecords = matched;
+    if ($("notifCountBadge")) $("notifCountBadge").textContent = String(2 + matched.length);
     if (activeHomeView === "my_khata" || activeHomeView === "mk_contact_detail") renderHome();
   }, function(err) { console.warn("Cloud watch failed:", err); });
 }
@@ -1115,7 +1152,7 @@ function verifyOrSaveSecret(type, value) {
       }
       state.lock.enabled = true; state.lock.type = type; state.lock.secret = value;
       saveState();
-      $("greetingNameDisplay").textContent = getActiveUserName();
+      syncTopHeaderProfile();
       renderHome();
       $("lockScreen").classList.remove("active");
       watchIncomingLiveKhata();
@@ -1128,7 +1165,7 @@ function verifyOrSaveSecret(type, value) {
     if (state.lock.type === type && state.lock.secret === value) {
       $("lockScreen").classList.remove("active");
       currentPinBuffer = ""; updatePinDots();
-      $("greetingNameDisplay").textContent = getActiveUserName();
+      syncTopHeaderProfile();
       renderHome();
       watchIncomingLiveKhata();
     } else {
@@ -1220,14 +1257,36 @@ pCanvas.addEventListener("mousedown", function(e) { isDrawingPattern = true; sel
 window.addEventListener("mousemove", handlePatternMove);
 window.addEventListener("mouseup", finishPatternDraw);
 
-/* ================= VIEWS & INSIDE-CARD UPDATES ================= */
+/* ================= MENU, SETTINGS, GENERAL & NOTIFICATIONS ================= */
+function openAppMenuModal() { $("appMenuModal").classList.remove("hidden"); }
+function openSettingsModal() {
+  $("infoModalTitle").textContent = "⚙️ Settings";
+  $("infoModalBody").innerHTML =
+    '<div class="policy-block"><h4>App Security & Sync</h4>Active Lock: <b>' + esc((state.lock.type || "pin").toUpperCase()) + '</b><br>App Link: <b>' + esc(APP_DOWNLOAD_LINK) + '</b></div>' +
+    '<button type="button" class="btn-primary" onclick="closeModal(\'infoModal\');openChangeLockSetup();">Change PIN / Pattern Lock</button>' +
+    '<button type="button" class="btn-sec" onclick="closeModal(\'infoModal\');openBackupModal();">Backup & Restore Data</button>';
+  $("infoModal").classList.remove("hidden");
+}
+function openGeneralInfoModal() {
+  $("infoModalTitle").textContent = "📋 General";
+  $("infoModalBody").innerHTML =
+    '<div class="policy-block"><h4>ChatWithDiary</h4>Smart Khata, My Khata live phone sync, MyBio digital card, Bank details, aur Username & Password vault ek hi jagah.</div>' +
+    '<div class="policy-block"><h4>Play Store & Data Safety</h4>User data stays under user control with PIN/Pattern protection, exportable JSON backup, and account deletion support.</div>';
+  $("infoModal").classList.remove("hidden");
+}
+function openNotificationsModal() {
+  $("infoModalTitle").textContent = "🔔 Notifications";
+  var liveCount = (cloudSharedRecords || []).length;
+  $("infoModalBody").innerHTML =
+    '<div class="policy-block"><h4>Live Sync Status</h4>Aapke number ke liye abhi <b>' + liveCount + '</b> live shared khata records synced hain.</div>' +
+    '<div class="policy-block"><h4>Share Tip</h4>Smart Khata se Copy ya Share karne par aapka app/web link apne aap judta hai taaki receiver live khata dekh sake.</div>';
+  $("infoModal").classList.remove("hidden");
+}
+
+/* ================= VIEWS & RENDERING ================= */
 var activeHomeView = null, selectedKhataId = null, activeCustomKhataId = null, selectedGroup = "ALL";
 var activeFormType = null, editingRecordId = null, activeTargetListName = "", editingSubEntryId = "";
 
-function editUserName() {
-  var n = prompt("Apna naam likhein:", getActiveUserName());
-  if (n && n.trim()) { state.userName = n.trim(); state.bio.userName = n.trim(); saveState(); $("greetingNameDisplay").textContent = getActiveUserName(); renderHome(); }
-}
 function openHomeSection(sec, id) {
   activeHomeView = sec; selectedKhataId = id || null;
   if (sec === "sk_custom_list" && id) activeCustomKhataId = id;
@@ -1305,30 +1364,62 @@ function toggleCustomAccSync(id, checked) {
 
 function renderHome() {
   var area = $("homeContentArea"), k = state.khata;
+  var q = (($("vaultSearchInput") && $("vaultSearchInput").value) || "").trim().toLowerCase();
+
   if (!activeHomeView) {
     var totalPeople = (k.workers || []).length + (k.customers || []).length + (k.students || []).length + (k.banks || []).length + (k.customEntries || []).length;
+    var cards = [
+      {
+        key: "smart_khata", cls: "card-smartkhata", icon: "📖", pill: totalPeople + " Accounts",
+        title: "Smart Khata", sub: "Workers, Customer, School, Business",
+        footLeft: "Open Khata →", btnHtml: ""
+      },
+      {
+        key: "my_khata", cls: "card-mykhata", icon: "👥", pill: (k.myContacts || []).length + " Contact",
+        title: "My Khata", sub: "Phone Contacts & History",
+        footLeft: "View Live →", btnHtml: ""
+      },
+      {
+        key: "bio", cls: "card-mybio", icon: "🪪", pill: "ID Card",
+        title: "MyBio", sub: state.bio.contactNumber || getActiveUserName(),
+        footLeft: "View Card →", btnHtml: '<button type="button" class="smart-add-btn" onclick="event.stopPropagation();openBioForm();">Edit</button>'
+      },
+      {
+        key: "bank", cls: "card-bank", icon: "🏛️", pill: String((state.vault.bank || []).length),
+        title: "Bank Details", sub: "Accounts & IFSC",
+        footLeft: "View →", btnHtml: '<button type="button" class="smart-add-btn" onclick="event.stopPropagation();openVaultForm(\'bank\',null);">+ Add</button>'
+      }
+    ];
+    if (q) {
+      cards = cards.filter(function(c) {
+        return (c.title + " " + c.sub + " " + c.pill).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+
+    var passCardHtml = (!q || "username password login credentials vault".indexOf(q) !== -1)
+      ? '<div class="smart-card card-pass" style="grid-column:span 2;" onclick="openHomeSection(\'pass\')">' +
+          '<div>' +
+            '<div class="smart-card-top"><div class="smart-icon">🔑</div><span class="smart-pill">' + (state.vault.pass || []).length + ' Saved</span></div>' +
+            '<div class="smart-card-body" style="margin-top:8px;"><strong>Username & Password</strong><span>Login credentials vault</span></div>' +
+          '</div>' +
+          '<div class="smart-card-foot"><span class="smart-open-txt">Open Vault</span><button type="button" class="smart-add-btn" onclick="event.stopPropagation();openVaultForm(\'pass\',null);">+ Add Login</button></div>' +
+        '</div>'
+      : "";
+
     area.innerHTML =
       '<div class="cards-grid">' +
-        '<div class="smart-card featured-khata" onclick="openHomeSection(\'smart_khata\')">' +
-          '<div><div class="smart-card-top"><div class="smart-icon">📒</div><span class="smart-pill">' + totalPeople + ' Accounts</span></div><div class="smart-card-body" style="margin-top:8px;"><strong>Smart Khata</strong><span>Worker, Customer, School, Bank</span></div></div>' +
-          '<div class="smart-card-foot"><span class="smart-open-txt">Open Khata</span><button type="button" class="smart-add-btn">Manage →</button></div>' +
-        '</div>' +
-        '<div class="smart-card featured-mykhata" onclick="openHomeSection(\'my_khata\')">' +
-          '<div><div class="smart-card-top"><div class="smart-icon">📲</div><span class="smart-pill" style="color:#38bdf8;">' + (k.myContacts || []).length + ' Contacts</span></div><div class="smart-card-body" style="margin-top:8px;"><strong>My Khata</strong><span>Phone Contacts & History</span></div></div>' +
-          '<div class="smart-card-foot"><span class="smart-open-txt">View Live</span><button type="button" class="smart-add-btn" style="color:#38bdf8;border-color:rgba(56,189,248,0.4);">Open →</button></div>' +
-        '</div>' +
-        '<div class="smart-card" onclick="openHomeSection(\'bio\')">' +
-          '<div><div class="smart-card-top"><div class="smart-icon">🪪</div><span class="smart-pill">ID Card</span></div><div class="smart-card-body" style="margin-top:8px;"><strong>MyBio</strong><span>' + esc(state.bio.contactNumber || getActiveUserName()) + '</span></div></div>' +
-          '<div class="smart-card-foot"><span class="smart-open-txt">View Card</span><button type="button" class="smart-add-btn" onclick="event.stopPropagation();openBioForm();">Edit</button></div>' +
-        '</div>' +
-        '<div class="smart-card" onclick="openHomeSection(\'bank\')">' +
-          '<div><div class="smart-card-top"><div class="smart-icon">🏦</div><span class="smart-pill">' + (state.vault.bank || []).length + '</span></div><div class="smart-card-body" style="margin-top:8px;"><strong>Bank Details</strong><span>Accounts & IFSC</span></div></div>' +
-          '<div class="smart-card-foot"><span class="smart-open-txt">View</span><button type="button" class="smart-add-btn" onclick="event.stopPropagation();openVaultForm(\'bank\',null);">+ Add</button></div>' +
-        '</div>' +
-        '<div class="smart-card" style="grid-column:span 2;" onclick="openHomeSection(\'pass\')">' +
-          '<div><div class="smart-card-top"><div class="smart-icon">🔑</div><span class="smart-pill">' + (state.vault.pass || []).length + ' Saved</span></div><div class="smart-card-body" style="margin-top:8px;"><strong>Username & Password</strong><span>Login credentials vault</span></div></div>' +
-          '<div class="smart-card-foot"><span class="smart-open-txt">Open Vault</span><button type="button" class="smart-add-btn" onclick="event.stopPropagation();openVaultForm(\'pass\',null);">+ Add Login</button></div>' +
-        '</div>' +
+        cards.map(function(c) {
+          return (
+            '<div class="smart-card ' + c.cls + '" onclick="openHomeSection(\'' + c.key + '\')">' +
+              '<div>' +
+                '<div class="smart-card-top"><div class="smart-icon">' + c.icon + '</div><span class="smart-pill">' + esc(c.pill) + '</span></div>' +
+                '<div class="smart-card-body" style="margin-top:8px;"><strong>' + esc(c.title) + '</strong><span>' + esc(c.sub) + '</span></div>' +
+              '</div>' +
+              '<div class="smart-card-foot"><span class="smart-open-txt">' + esc(c.footLeft) + '</span>' + c.btnHtml + '</div>' +
+            '</div>'
+          );
+        }).join("") +
+        passCardHtml +
       '</div>';
     return;
   }
@@ -1416,16 +1507,11 @@ function renderHome() {
     var wst = getWorkerStats(w);
     lastFormattedShareText = buildSmartCardShareText({
       orgTitle: w.orgName || k.orgName || getActiveUserName(),
-      personTitle: w.name,
-      phone: w.phone,
-      totalLabel: "Work / Bill",
-      totalVal: wst.totalWorkBill,
-      paidLabel: "Advance Given",
-      paidVal: wst.totalAdvance,
-      installmentCount: wst.installmentCount,
-      balLabel: "Balance",
-      balVal: wst.balance,
-      entries: w.entries
+      personTitle: w.name, phone: w.phone,
+      totalLabel: "Work / Bill", totalVal: wst.totalWorkBill,
+      paidLabel: "Advance Given", paidVal: wst.totalAdvance,
+      installmentCount: wst.installmentCount, balLabel: "Balance", balVal: wst.balance,
+      entries: w.entries, includeAppLink: true
     });
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Workers</button><button type="button" class="mini-btn red" onclick="deleteKhataPerson(\'workers\',\'' + w.id + '\',\'sk_workers\')">🗑 Delete</button></div>' +
@@ -1449,16 +1535,11 @@ function renderHome() {
     var cst = getCustomerStats(c);
     lastFormattedShareText = buildSmartCardShareText({
       orgTitle: c.orgName || k.orgName || getActiveUserName(),
-      personTitle: c.name,
-      phone: c.phone,
-      totalLabel: "Total Bill",
-      totalVal: cst.totalBill,
-      paidLabel: "Cash Paid",
-      paidVal: cst.totalPaid,
-      installmentCount: cst.installmentCount,
-      balLabel: "Balance",
-      balVal: cst.balance,
-      entries: c.entries
+      personTitle: c.name, phone: c.phone,
+      totalLabel: "Total Bill", totalVal: cst.totalBill,
+      paidLabel: "Cash Paid", paidVal: cst.totalPaid,
+      installmentCount: cst.installmentCount, balLabel: "Balance", balVal: cst.balance,
+      entries: c.entries, includeAppLink: true
     });
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Customers</button><button type="button" class="mini-btn red" onclick="deleteKhataPerson(\'customers\',\'' + c.id + '\',\'sk_customers\')">🗑 Delete</button></div>' +
@@ -1482,18 +1563,12 @@ function renderHome() {
     var sst = getStudentStats(s);
     lastFormattedShareText = buildSmartCardShareText({
       orgTitle: s.orgName || k.orgName || getActiveUserName(),
-      personTitle: s.studentName + (s.group ? (" • " + s.group) : ""),
-      phone: s.phone,
-      totalLabel: "Total Fees / Bills",
-      totalVal: sst.totalFee,
-      extraLabel: "Additional Fees",
-      extraVal: sst.additionalFees,
-      paidLabel: "Cash Paid",
-      paidVal: sst.paid,
-      installmentCount: sst.installmentCount,
-      balLabel: "Balance Due",
-      balVal: sst.balance,
-      entries: s.entries
+      personTitle: s.studentName + (s.group ? (" • " + s.group) : ""), phone: s.phone,
+      totalLabel: "Total Fees / Bills", totalVal: sst.totalFee,
+      extraLabel: "Additional Fees", extraVal: sst.additionalFees,
+      paidLabel: "Cash Paid", paidVal: sst.paid,
+      installmentCount: sst.installmentCount, balLabel: "Balance Due", balVal: sst.balance,
+      entries: s.entries, includeAppLink: true
     });
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← School</button><button type="button" class="mini-btn red" onclick="deleteKhataPerson(\'students\',\'' + s.id + '\',\'sk_schools\')">🗑 Delete</button></div>' +
@@ -1517,16 +1592,11 @@ function renderHome() {
     var bst = getBankStats(b);
     lastFormattedShareText = buildSmartCardShareText({
       orgTitle: b.orgName || k.orgName || getActiveUserName(),
-      personTitle: b.accountHolder + (b.loanTitle ? (" • " + b.loanTitle) : ""),
-      phone: b.phone,
-      totalLabel: "Total Loan / Bill",
-      totalVal: bst.totalLoan,
-      paidLabel: "Paid",
-      paidVal: bst.paid,
-      installmentCount: bst.installmentCount,
-      balLabel: "Balance Left",
-      balVal: bst.balance,
-      entries: b.entries
+      personTitle: b.accountHolder + (b.loanTitle ? (" • " + b.loanTitle) : ""), phone: b.phone,
+      totalLabel: "Total Loan / Bill", totalVal: bst.totalLoan,
+      paidLabel: "Paid", paidVal: bst.paid,
+      installmentCount: bst.installmentCount, balLabel: "Balance Left", balVal: bst.balance,
+      entries: b.entries, includeAppLink: true
     });
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Bank</button><button type="button" class="mini-btn red" onclick="deleteKhataPerson(\'banks\',\'' + b.id + '\',\'sk_banks\')">🗑 Delete</button></div>' +
@@ -1551,16 +1621,11 @@ function renderHome() {
     var parentCk = (k.customKhatas || []).find(function(x) { return x.id === acc.khataId; });
     lastFormattedShareText = buildSmartCardShareText({
       orgTitle: (parentCk && parentCk.title) || k.orgName || getActiveUserName(),
-      personTitle: acc.name,
-      phone: acc.phone,
-      totalLabel: "Total Bill",
-      totalVal: cest.totalBill,
-      paidLabel: "Cash Paid",
-      paidVal: cest.totalPaid,
-      installmentCount: cest.installmentCount,
-      balLabel: "Balance",
-      balVal: cest.balance,
-      entries: acc.entries
+      personTitle: acc.name, phone: acc.phone,
+      totalLabel: "Total Bill", totalVal: cest.totalBill,
+      paidLabel: "Cash Paid", paidVal: cest.totalPaid,
+      installmentCount: cest.installmentCount, balLabel: "Balance", balVal: cest.balance,
+      entries: acc.entries, includeAppLink: true
     });
     area.innerHTML =
       '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Back</button><button type="button" class="mini-btn red" onclick="deleteCustomAcc(\'' + acc.id + '\')">🗑 Delete</button></div>' +
@@ -1623,16 +1688,11 @@ function renderHome() {
       orgTitle: orgTitle,
       personTitle: getActiveUserName() + " (Contact: " + mc.name + ")",
       phone: mc.phone,
-      totalLabel: "Total Bill / Fees",
-      totalVal: totalBillSum,
-      extraLabel: "Additional Fees / Bills",
-      extraVal: totalAdditionalSum,
-      paidLabel: "Cash Paid Total",
-      paidVal: totalCashPaidSum,
-      installmentCount: totalInstallmentsCount,
-      balLabel: "Balance Amount",
-      balVal: totalBalance,
-      entries: allPaymentsHistory
+      totalLabel: "Total Bill / Fees", totalVal: totalBillSum,
+      extraLabel: "Additional Fees / Bills", extraVal: totalAdditionalSum,
+      paidLabel: "Cash Paid Total", paidVal: totalCashPaidSum,
+      installmentCount: totalInstallmentsCount, balLabel: "Balance Amount", balVal: totalBalance,
+      entries: allPaymentsHistory, includeAppLink: false
     });
 
     var payRowsHtml = allPaymentsHistory.length
@@ -1675,24 +1735,47 @@ function renderHome() {
     return;
   }
 
+  // MYBIO VIEW WITH PHOTO FIT + ADDRESS + COPY & SHARE
   if (activeHomeView === "bio") {
+    var fullAddr = getFormattedFullAddress();
     lastFormattedShareText = [
-      "🪪 ChatWithDiary",
+      "🪪 ChatWithDiary — MyBio",
       "━━━━━━━━━━━━━━━━━━━━",
-      "👤 " + getActiveUserName(),
-      state.bio.contactNumber ? ("📞 " + state.bio.contactNumber) : "",
-      state.bio.email ? ("✉️ " + state.bio.email) : "",
+      "👤 Name: " + getActiveUserName(),
+      state.bio.userProfile ? ("💼 Profile: " + state.bio.userProfile) : "",
+      state.bio.education ? ("🎓 Education: " + state.bio.education) : "",
+      state.bio.contactNumber ? ("📞 Phone: " + state.bio.contactNumber) : "",
+      state.bio.email ? ("✉️ Email: " + state.bio.email) : "",
+      fullAddr ? ("📍 Address: " + fullAddr) : "",
       "━━━━━━━━━━━━━━━━━━━━",
       "— ChatWithDiary"
     ].filter(Boolean).join("\n");
 
+    var avatarHtml = state.bio.photo
+      ? '<img src="' + state.bio.photo + '" class="bio-photo-fit" alt="Profile">'
+      : '<div class="bio-photo-fit">' + esc((getActiveUserName().charAt(0) || "U").toUpperCase()) + '</div>';
+
     area.innerHTML =
-      '<div class="subview-bar"><button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button><span class="subview-title">MyBio</span><button type="button" class="cat-add-btn" onclick="openBioForm()">Edit</button></div>' +
+      '<div class="subview-bar">' +
+        '<button type="button" class="back-vault-btn" onclick="backToHomeCards()">← Dashboard</button>' +
+        '<span class="subview-title">🪪 MyBio</span>' +
+        '<button type="button" class="cat-add-btn" onclick="openBioForm()">✎ Edit Bio</button>' +
+      '</div>' +
       '<div class="bio-id-card">' +
-        '<h4>' + esc(getActiveUserName()) + '</h4>' +
-        '<p>📞 ' + esc(state.bio.contactNumber || '') + '</p>' +
-        '<p>✉ ' + esc(state.bio.email || '') + '</p>' +
-        '<div style="display:flex;gap:8px;margin-top:10px;">' +
+        '<div class="bio-head-flex">' +
+          avatarHtml +
+          '<div>' +
+            '<h4>' + esc(getActiveUserName()) + '</h4>' +
+            '<p>' + esc(state.bio.userProfile || "Digital Diary Member") + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bio-details-list">' +
+          (state.bio.contactNumber ? '<div>📞 <b>Phone:</b> ' + esc(state.bio.contactNumber) + '</div>' : '') +
+          (state.bio.email ? '<div>✉️ <b>Email:</b> ' + esc(state.bio.email) + '</div>' : '') +
+          (state.bio.education ? '<div>🎓 <b>Education:</b> ' + esc(state.bio.education) + '</div>' : '') +
+          (fullAddr ? '<div>📍 <b>Address:</b> ' + esc(fullAddr) + '</div>' : '') +
+        '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #cbd5e1;">' +
           '<button type="button" class="mini-btn" onclick="copyLastSmartCard()">📋 Copy</button>' +
           '<button type="button" class="mini-btn share" onclick="shareLastSmartCard(\'\')">📤 Share</button>' +
         '</div>' +
@@ -1700,7 +1783,6 @@ function renderHome() {
     return;
   }
 
-  // BANK DETAILS & USERNAME & PASSWORD (MULTIPLE CARDS WITH COPY, SHARE, EDIT, DELETE)
   if (activeHomeView === "bank") {
     var blist = state.vault.bank || [];
     area.innerHTML =
@@ -1763,6 +1845,60 @@ function renderHome() {
       }).join("") : '<div class="clean-vault-card"><div class="cvc-sub">Username & Password khali hai. Upar + Add Login dabayein.</div></div>');
     return;
   }
+}
+
+var tempBioPhotoData = "";
+
+function handleBioPhotoUpload(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement("canvas");
+      var size = 240;
+      canvas.width = size; canvas.height = size;
+      var ctx = canvas.getContext("2d");
+      var minSide = Math.min(img.width, img.height);
+      var sx = (img.width - minSide) / 2;
+      var sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      tempBioPhotoData = canvas.toDataURL("image/jpeg", 0.82);
+      var prev = $("bioPhotoPreviewImg");
+      if (prev) prev.src = tempBioPhotoData;
+      showToast("Photo fit ho gayi!");
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function openBioForm() {
+  activeFormType = "bio";
+  tempBioPhotoData = state.bio.photo || "";
+  var countries = ["India", "Saudi Arabia", "UAE", "Qatar", "Kuwait", "Bahrain", "Oman", "Other"];
+  var curCountry = state.bio.country || "India";
+  $("formModalTitle").textContent = "Edit MyBio";
+  $("vaultFormSubmitBtn").textContent = "Save Bio";
+  $("vaultFormFields").innerHTML =
+    '<div class="f-group">' +
+      '<label>Upload Profile Photo</label>' +
+      '<div class="photo-preview-box">' +
+        '<img id="bioPhotoPreviewImg" class="photo-preview-img" src="' + (tempBioPhotoData || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' fill='%230f766e'/%3E%3C/svg%3E") + '" alt="Preview">' +
+        '<input type="file" accept="image/*" onchange="handleBioPhotoUpload(this)">' +
+      '</div>' +
+    '</div>' +
+    '<div class="f-group"><label>Name *</label><input name="userName" required value="' + esc(getActiveUserName()) + '"></div>' +
+    '<div class="f-group"><label>Phone</label>' + phoneInputRowHtml("bioCode", "bioPhone", state.bio.contactNumber || "") + '</div>' +
+    '<div class="f-group"><label>Email</label><input name="email" value="' + esc(state.bio.email || "") + '"></div>' +
+    '<div class="f-group"><label>Country</label><select name="country">' +
+      countries.map(function(ct) { return '<option value="' + esc(ct) + '"' + (curCountry === ct ? ' selected' : '') + '>' + esc(ct) + '</option>'; }).join("") +
+    '</select></div>' +
+    '<div class="f-group"><label>State / Region</label><input name="stateRegion" placeholder="Type State or Region" value="' + esc(state.bio.stateRegion || "") + '"></div>' +
+    '<div class="f-group"><label>City / District</label><input name="cityDistrict" placeholder="Type City or District" value="' + esc(state.bio.cityDistrict || "") + '"></div>' +
+    '<div class="f-group"><label>Address (Area, Street, Village Name)</label><input name="streetAddress" placeholder="Area, Street, Village Name" value="' + esc(state.bio.streetAddress || state.bio.address || "") + '"></div>';
+  $("formModal").classList.remove("hidden");
 }
 
 function openUniversalBillForm(listName, id) {
@@ -1892,19 +2028,8 @@ function openAddCustomAccForm(khataId) {
     '<div class="f-group"><label>Phone</label>' + phoneInputRowHtml("ceCode", "cePhone", "") + '</div>';
   $("formModal").classList.remove("hidden");
 }
-function openBioForm() {
-  activeFormType = "bio";
-  $("formModalTitle").textContent = "Edit Bio"; $("vaultFormSubmitBtn").textContent = "Save";
-  $("vaultFormFields").innerHTML =
-    '<div class="f-group"><label>Name</label><input name="userName" value="' + esc(getActiveUserName()) + '"></div>' +
-    '<div class="f-group"><label>Phone</label>' + phoneInputRowHtml("bioCode", "bioPhone", state.bio.contactNumber || "") + '</div>' +
-    '<div class="f-group"><label>Email</label><input name="email" value="' + esc(state.bio.email || "") + '"></div>';
-  $("formModal").classList.remove("hidden");
-}
-
 function openVaultForm(type, id) {
-  activeFormType = type;
-  editingRecordId = id || null;
+  activeFormType = type; editingRecordId = id || null;
   var old = id ? (state.vault[type] || []).find(function(x) { return x.id === id; }) : null;
   if (type === "bank") {
     $("formModalTitle").textContent = old ? "Edit Bank Details" : "Add Bank Details";
@@ -1985,35 +2110,39 @@ function saveVaultRecord(e) {
   }
   if (activeFormType === "khata_custom_acc") { k.customEntries.push({ id:"ce_"+Date.now(), khataId:editingRecordId, name:String(fd.get("name")||"").trim(), phone:combinePhoneInput(fd,"ceCode","cePhone"), liveSync:true, entries:[] }); saveState(); closeModal("formModal"); renderHome(); return; }
   if (activeFormType === "bio") {
-    state.userName = String(fd.get("userName")||"").trim(); state.bio.userName = state.userName;
+    state.userName = String(fd.get("userName")||"").trim();
+    state.bio.userName = state.userName;
+    state.bio.photo = tempBioPhotoData || state.bio.photo || "";
     state.bio.contactNumber = combinePhoneInput(fd,"bioCode","bioPhone");
     state.bio.email = String(fd.get("email")||"").trim();
-    saveState(); $("greetingNameDisplay").textContent = getActiveUserName(); closeModal("formModal"); renderHome(); return;
+    state.bio.country = String(fd.get("country")||"India").trim();
+    state.bio.stateRegion = String(fd.get("stateRegion")||"").trim();
+    state.bio.cityDistrict = String(fd.get("cityDistrict")||"").trim();
+    state.bio.streetAddress = String(fd.get("streetAddress")||"").trim();
+    state.bio.address = getFormattedFullAddress();
+    saveState(); closeModal("formModal"); renderHome(); showToast("MyBio saved!"); return;
   }
 
   state.vault[activeFormType] = state.vault[activeFormType] || [];
-  var recObj;
-  if (activeFormType === "bank") {
-    recObj = {
-      id: editingRecordId || ("bnk_" + Date.now()),
-      holderName: String(fd.get("holderName") || "").trim(),
-      bankName: String(fd.get("bankName") || "").trim(),
-      accountNumber: String(fd.get("accountNumber") || "").trim(),
-      ifsc: String(fd.get("ifsc") || "").trim(),
-      branchCode: String(fd.get("branchCode") || "").trim(),
-      details: String(fd.get("details") || "").trim()
-    };
-  } else {
-    recObj = {
-      id: editingRecordId || ("pas_" + Date.now()),
-      authUserName: String(fd.get("authUserName") || "").trim(),
-      siteOrAppName: String(fd.get("siteOrAppName") || "").trim(),
-      username: String(fd.get("username") || "").trim(),
-      password: String(fd.get("password") || "").trim(),
-      urlLink: String(fd.get("urlLink") || "").trim(),
-      details: String(fd.get("details") || "").trim()
-    };
-  }
+  var recObj = activeFormType === "bank"
+    ? {
+        id: editingRecordId || ("bnk_" + Date.now()),
+        holderName: String(fd.get("holderName") || "").trim(),
+        bankName: String(fd.get("bankName") || "").trim(),
+        accountNumber: String(fd.get("accountNumber") || "").trim(),
+        ifsc: String(fd.get("ifsc") || "").trim(),
+        branchCode: String(fd.get("branchCode") || "").trim(),
+        details: String(fd.get("details") || "").trim()
+      }
+    : {
+        id: editingRecordId || ("pas_" + Date.now()),
+        authUserName: String(fd.get("authUserName") || "").trim(),
+        siteOrAppName: String(fd.get("siteOrAppName") || "").trim(),
+        username: String(fd.get("username") || "").trim(),
+        password: String(fd.get("password") || "").trim(),
+        urlLink: String(fd.get("urlLink") || "").trim(),
+        details: String(fd.get("details") || "").trim()
+      };
 
   if (editingRecordId) {
     var idx = state.vault[activeFormType].findIndex(function(x) { return x.id === editingRecordId; });
@@ -2021,8 +2150,7 @@ function saveVaultRecord(e) {
   } else {
     state.vault[activeFormType].unshift(recObj);
   }
-  saveState(); closeModal("formModal"); renderHome();
-  showToast("Saved!");
+  saveState(); closeModal("formModal"); renderHome(); showToast("Saved!");
 }
 
 function deleteKhataPerson(listName, id, backView) { state.khata[listName] = (state.khata[listName]||[]).filter(function(x){return x.id!==id;}); saveState(); openHomeSection(backView); }
@@ -2033,12 +2161,12 @@ function deleteVaultItem(t, id) { state.vault[t] = (state.vault[t]||[]).filter(f
 function closeModal(id) { $(id).classList.add("hidden"); }
 function openBackupModal() { $("backupModal").classList.remove("hidden"); }
 function openPrivacyModal() { $("privacyModal").classList.remove("hidden"); }
-function deleteEntireAccount() { if (!confirm("Delete account & data?")) return; localStorage.removeItem(LS_KEY); state = getDefaultState(); closeModal("privacyModal"); openFirstTimeSetup(); }
+function deleteEntireAccount() { if (!confirm("Delete account & data?")) return; localStorage.removeItem(LS_KEY); state = getDefaultState(); syncTopHeaderProfile(); closeModal("privacyModal"); openFirstTimeSetup(); }
 function exportAllBackup() { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ state: state }, null, 2)], { type: "application/json" })); a.download = "ChatWithDiary-Backup.json"; a.click(); }
 function importAllBackup(inp) { var f = inp.files && inp.files[0]; if (!f) return; var r = new FileReader(); r.onload = function(){ try{ var d=JSON.parse(r.result); if(d.state){ state=Object.assign(getDefaultState(),d.state); saveState(); renderHome(); closeModal("backupModal"); } }catch(e){} }; r.readAsText(f); }
 
 (function boot() {
-  $("greetingNameDisplay").textContent = getActiveUserName();
+  syncTopHeaderProfile();
   checkInitialLock();
   renderHome();
 })();

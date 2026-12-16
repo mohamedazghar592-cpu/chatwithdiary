@@ -1,0 +1,25 @@
+{
+  "name": "ChatWithDiary",
+  "short_name": "ChatWithDiary",
+  "description": "Smart Khata, My Khata live sync, MyBio, Bank Details, and Username & Password Vault.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060b19",
+  "theme_color": "#070c1a",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
